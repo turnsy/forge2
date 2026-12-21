@@ -38,6 +38,7 @@ jobs:
             if ! kill -0 "$launcher" 2>/dev/null; then exit 1; fi
             sleep 2
           done
+          mkdir -p visual-qa-evidence
           node scripts/verify-visual-workbench.mjs
           kill "$launcher"
           wait "$launcher" || true
@@ -46,5 +47,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: forge-workbench-screenshots
-          path: forge-next/.visual-qa/*.png
+          path: forge-next/visual-qa-evidence/*.png
           if-no-files-found: error

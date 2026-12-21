@@ -24,17 +24,17 @@ try {
   await athlete.getByRole("textbox", { name: "Invite code" }).fill("48261037");
   await button(athlete, "Link to coach").click();
   await athlete.getByText("Waiting for QA coach to accept").waitFor();
-  await athlete.screenshot({ path: ".visual-qa/athlete-pending-mobile.png" });
+  await athlete.screenshot({ path: "visual-qa-evidence/athlete-pending-mobile.png" });
   await coach.goto("/coach/athletes/pending", { waitUntil: "networkidle" });
   await coach.getByText("QA athlete", { exact: true }).waitFor();
-  await coach.screenshot({ path: ".visual-qa/coach-pending-desktop.png" });
+  await coach.screenshot({ path: "visual-qa-evidence/coach-pending-desktop.png" });
   await button(coach, "Accept").click();
   await coach.getByText("No pending invites").waitFor();
   await athlete.goto("/athlete/settings", { waitUntil: "networkidle" });
   await athlete.reload();
   await button(athlete, "Unlink coach").waitFor();
   await button(athlete, "Unlink coach").scrollIntoViewIfNeeded();
-  await athlete.screenshot({ path: ".visual-qa/athlete-linked-mobile.png" });
+  await athlete.screenshot({ path: "visual-qa-evidence/athlete-linked-mobile.png" });
   console.log("PASS: both users signed in, athlete requested a coach, coach accepted, and the active link survived reload.");
 } finally {
   await browser.close();
