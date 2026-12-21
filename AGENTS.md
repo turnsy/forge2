@@ -28,3 +28,10 @@ For browser QA, follow [the local linking pilot](forge-next/README.md#local-brow
 Report the exact command, environment, result and first failing step. Separate
 what you observed in Chromium from manual or untested flows. Never point the
 pilot at a preview or include keys, cookies or browser state in reports.
+
+For every change with a browser-visible effect, exercise the changed flow in a
+browser and include a short recording in the PR description with the test
+command and result. Show the resulting UI state so reviewers can verify the
+outcome. Use synthetic accounts and data. If recording is blocked, explain
+what prevented it and include the verification evidence you have. For changes
+without a browser-visible effect, include the relevant test result in the PR.
