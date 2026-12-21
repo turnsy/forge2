@@ -28,7 +28,7 @@ jobs:
           version: 2.122.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install chromium --only-shell
-      - run: ffmpeg -version
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         with:
