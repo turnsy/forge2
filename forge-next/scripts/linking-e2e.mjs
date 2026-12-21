@@ -39,7 +39,8 @@ assert.equal(
 );
 
 const dir = mkdtempSync(join(tmpdir(), "forge-qa-"));
-const project = "forge-qa-" + randomUUID();
+// Keep the ID below the CLI truncation limit so Docker names match.
+const project = "forge-qa-" + randomUUID().slice(0, 18);
 const cli = (...args) => run("supabase", "--workdir", dir, ...args);
 function startStack() {
   cpSync("../supabase/migrations", join(dir, "supabase/migrations"), {

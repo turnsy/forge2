@@ -25,7 +25,8 @@ and the production project's deployment context.
 ## Local browser QA
 
 Use Node 24, pnpm 10, Supabase CLI 2.122.0 on PATH and local Docker on
-`/var/run/docker.sock`. Leave ports 3187, 54321 and 54322 free and stop any
+`/var/run/docker.sock`. Use a trusted, isolated machine because the CLI
+publishes its local service ports on all interfaces. Leave ports 3187, 54321 and 54322 free and stop any
 other Next dev process in this checkout. Use a clean checkout without Next
 `.env` files. Run from `forge-next`:
 
@@ -44,7 +45,7 @@ answers Rowing and requests a link, and the coach accepts. The athlete must
 see an active coach and Rowing after reloading settings.
 
 Rerun to reset. The script discards its own stack and browser sessions on
-exit. After a hard interruption, identify the exact `forge-qa-<uuid>` suffix
-in `docker ps -a` and run `supabase stop --project-id forge-qa-<uuid> --no-backup`
+exit. After a hard interruption, identify the exact `forge-qa-<id>` suffix
+in `docker ps -a` and run `supabase stop --project-id forge-qa-<id> --no-backup`
 with that identifier only. Never use a linked reset. OAuth, email delivery,
 other field types, skipped answers and mobile layout remain manual checks.
