@@ -201,6 +201,8 @@ async function exercise(browser, password) {
   await athlete.reload();
   await button(athlete, "Unlink coach").waitFor();
   assert.equal(await sport.inputValue(), "Rowing");
+  await button(athlete, "Unlink coach").scrollIntoViewIfNeeded();
+  await hold();
   await hold();
   await hold();
   recordingPage = undefined;
