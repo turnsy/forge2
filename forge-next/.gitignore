@@ -49,3 +49,8 @@ forge-next/.env.local
 
 *storybook.log
 storybook-static
+
+# Local browser QA
+/playwright/.auth/
+/playwright-report/
+/test-results/

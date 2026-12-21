@@ -23,3 +23,8 @@ Rules:
 - Test components that carry behavior (validation, interaction, conditional UI); thin layout wrappers do not need their own tests—extract any logic worth asserting into `lib/`.
 - Do not merge non-trivial work without tests.
 - Include loading, empty, error, and success states for user-facing flows.
+
+For browser QA, follow [the local linking pilot](forge-next/README.md#local-browser-qa).
+Report the exact command, environment, result and first failing step. Separate
+what you observed in Chromium from manual or untested flows. Never point the
+pilot at a preview or include keys, cookies or browser state in reports.

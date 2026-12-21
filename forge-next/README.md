@@ -21,3 +21,30 @@ build log reports `initialized 1 sandbox template`. Then test a conversation
 with multiple replies and a plan-generation request. A successful local build
 does not verify hosted sandbox provisioning; it requires Vercel authentication
 and the production project's deployment context.
+
+## Local browser QA
+
+Use Node 24, pnpm 10, Supabase CLI 2.122.0 on PATH and local Docker on
+`/var/run/docker.sock`. Leave ports 3187, 54321 and 54322 free and stop any
+other Next dev process in this checkout. Use a clean checkout without Next
+`.env` files. Run from `forge-next`:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium --only-shell
+pnpm test:e2e
+```
+
+Each run copies the repository config and migrations into a temporary project,
+starts Supabase and Next locally, and seeds confirmed QA coach and athlete
+accounts with a fresh password and numeric invite code 48261037. No email,
+model keys or hosted project are needed. Two independent Chromium contexts
+sign in through Forge. The coach adds a required Sport field, the athlete
+answers Rowing and requests a link, and the coach accepts. The athlete must
+see an active coach and Rowing after reloading settings.
+
+Rerun to reset. The script discards its own stack and browser sessions on
+exit. After a hard interruption, identify the exact `forge-qa-<uuid>` suffix
+in `docker ps -a` and run `supabase stop --project-id forge-qa-<uuid> --no-backup`
+with that identifier only. Never use a linked reset. OAuth, email delivery,
+other field types, skipped answers and mobile layout remain manual checks.
