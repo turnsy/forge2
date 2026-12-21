@@ -23,3 +23,18 @@ Rules:
 - Test components that carry behavior (validation, interaction, conditional UI); thin layout wrappers do not need their own tests—extract any logic worth asserting into `lib/`.
 - Do not merge non-trivial work without tests.
 - Include loading, empty, error, and success states for user-facing flows.
+
+## Visual QA for UI changes
+
+Use [the local browser workbench](docs/visual-qa.md) for browser-visible changes.
+Open the running app in a browser you can inspect and exercise the changed flow
+through the UI as a synthetic user. Inspect the rendered result at desktop and
+narrow widths. Check the relevant states, including any errors, empty states,
+or layout issues introduced by the change. Use console and network evidence
+when behavior is unclear. Fix issues in scope and revisit the flow.
+
+Include the routes, roles, viewports, and observed results in the PR. Attach a
+short recording for interactive changes or screenshots for static changes.
+If browser testing or recording is blocked, state the blocker and what you
+were able to verify. Use local fixtures and keep credentials, browser state,
+and sensitive data out of evidence.

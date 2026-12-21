@@ -49,3 +49,6 @@ forge-next/.env.local
 
 *storybook.log
 storybook-static
+
+# Local visual QA data and synthetic passwords
+/.visual-qa/
