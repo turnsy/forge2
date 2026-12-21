@@ -118,11 +118,33 @@ async function seed(key) {
   return password;
 }
 
+// Capture the active browser page throughout the real test, without recording sign-in.
+let recordingPage;
+const frames = [];
+let recording;
+function record(page) {
+  recordingPage = page;
+  recording ??= (async () => {
+    while (recordingPage) {
+      const start = Date.now();
+      try {
+        const jpeg = await recordingPage.screenshot({ type: "jpeg", quality: 78, timeout: 1500 });
+        frames.push(jpeg);
+      } catch {
+        // Navigation can interrupt a capture. Continue with the next frame.
+      }
+      await new Promise(resolve => setTimeout(resolve, Math.max(0, 125 - (Date.now() - start))));
+    }
+  })();
+}
+const hold = () => new Promise(resolve => setTimeout(resolve, 1250));
+
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 async function exercise(browser, password) {
   async function login(role) {
     const context = await browser.newContext({
       baseURL: app,
+      viewport: { width: 1024, height: 768 },
       serviceWorkers: "block",
     });
     await context.route("**/*", (route) =>
@@ -144,30 +166,49 @@ async function exercise(browser, password) {
     return page;
   }
   const coach = await login("coach");
+  const athlete = await login("athlete");
   await coach.goto("/coach/settings");
   await coach.getByText("No profile fields yet.").waitFor();
+  record(coach);
   await button(coach, "Add field").click();
   await coach.getByLabel("Field name").fill("Sport");
   await coach.getByLabel("Required").check();
+  await hold();
   await button(coach, "Save field").click();
   await coach.getByText(/^Field saved/).waitFor();
 
-  const athlete = await login("athlete");
+  await hold();
+  recordingPage = athlete;
+  await hold();
   await athlete.getByLabel("Invite code").fill(invite);
   await button(athlete, "Continue").click();
   const sport = athlete.getByRole("textbox", { name: "Sport · Required" });
   await sport.fill("Rowing");
+  await hold();
   await button(athlete, "Submit link request").click();
   await athlete.getByText("Your link request is pending.").waitFor();
 
+  await hold();
+  recordingPage = coach;
   await coach.goto("/coach/athletes/pending", { waitUntil: "networkidle" });
   await coach.getByText("QA athlete", { exact: true }).waitFor();
+  await hold();
   await button(coach, "Accept").click();
   await coach.getByText("No pending invites").waitFor();
+  await hold();
+  recordingPage = athlete;
   await athlete.goto("/athlete/settings");
   await athlete.reload();
   await button(athlete, "Unlink coach").waitFor();
   assert.equal(await sport.inputValue(), "Rowing");
+  await hold();
+  await hold();
+  recordingPage = undefined;
+  await recording;
+  execFileSync("ffmpeg", [
+    "-loglevel", "error", "-f", "image2pipe", "-framerate", "8", "-i", "-",
+    "-pix_fmt", "yuv420p", "-movflags", "+faststart", "linking-flow.mp4",
+  ], { input: Buffer.concat(frames) });
   console.log("PASS: active coach link and saved Sport answer after reload");
 }
 
@@ -200,6 +241,7 @@ try {
   });
   await exercise(browser, await seed(status.SERVICE_ROLE_KEY));
 } finally {
+  recordingPage = undefined;
   server?.kill();
   await browser?.close();
   try {
