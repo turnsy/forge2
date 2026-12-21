@@ -1,0 +1,50 @@
+name: Verify visual workbench
+on:
+  push:
+    branches: [qa/verify-visual-workbench]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: forge-next
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: forge-next/pnpm-lock.yaml
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium --only-shell
+      - name: Boot the workbench and inspect the base-branch flow
+        run: |
+          pnpm qa &
+          launcher=$!
+          trap 'kill "$launcher" 2>/dev/null || true' EXIT
+          for i in $(seq 1 150); do
+            if curl --max-time 15 -fsS http://127.0.0.1:3187 -o /dev/null 2>/dev/null; then break; fi
+            if ! kill -0 "$launcher" 2>/dev/null; then exit 1; fi
+            sleep 2
+          done
+          node scripts/verify-visual-workbench.mjs
+          kill "$launcher"
+          wait "$launcher" || true
+          pnpm qa:stop
+          pnpm qa:reset
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge-workbench-screenshots
+          path: forge-next/.visual-qa/*.png
+          if-no-files-found: error
