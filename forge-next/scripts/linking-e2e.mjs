@@ -132,7 +132,7 @@ async function exercise(browser, password) {
     );
     const page = await context.newPage();
     page.setDefaultTimeout(60000);
-    await page.goto("/");
+    await page.goto("/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Sign in/ }).click();
     await page
       .getByRole("textbox", { name: "Email" })
@@ -145,6 +145,7 @@ async function exercise(browser, password) {
   }
   const coach = await login("coach");
   await coach.goto("/coach/settings");
+  await coach.getByText("No profile fields yet.").waitFor();
   await button(coach, "Add field").click();
   await coach.getByLabel("Field name").fill("Sport");
   await coach.getByLabel("Required").check();
@@ -159,7 +160,7 @@ async function exercise(browser, password) {
   await button(athlete, "Submit link request").click();
   await athlete.getByText("Your link request is pending.").waitFor();
 
-  await coach.goto("/coach/athletes/pending");
+  await coach.goto("/coach/athletes/pending", { waitUntil: "networkidle" });
   await coach.getByText("QA athlete", { exact: true }).waitFor();
   await button(coach, "Accept").click();
   await coach.getByText("No pending invites").waitFor();
