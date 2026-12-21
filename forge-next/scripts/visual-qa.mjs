@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { join, resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 
-const state = resolve(".visual-qa");
+const nativeDir = process.env.FORGE_QA_NATIVE_DIR;
+const state = resolve(nativeDir ?? ".visual-qa");
 const localHost = "127.0.0.1";
 const appPort = 3187;
 const api = "http://127.0.0.1:54321";
@@ -17,7 +18,8 @@ const env = {
   HOME: process.env.HOME,
   TMPDIR: process.env.TMPDIR,
   DOCKER_HOST: "unix://" + socket,
-  SUPABASE_HOME: join(state, "cli"),
+  SUPABASE_HOME: join(state, nativeDir ? "cache" : "cli"),
+  SUPABASE_EXPERIMENTAL_STACK: nativeDir ? "1" : "0",
   SUPABASE_USE_SLIM_IMAGES: "1",
   NEXT_TELEMETRY_DISABLED: "1",
 };
@@ -40,17 +42,30 @@ function startDatabase() {
   }
   const qaConfig = join(state, "supabase");
   mkdirSync(qaConfig, { recursive: true, mode: 0o700 });
-  writeFileSync(join(qaConfig, "config.toml"), config.replace(
-    /^project_id = "[^"]+"$/m, `project_id = "${project}"`,
-  ));
+  let localConfig = config.replace(/^project_id = "[^"]+"$/m, `project_id = "${project}"`);
+  if (nativeDir) localConfig = localConfig.replace(/^\[inbucket\]$/m, "[local_smtp]");
+  writeFileSync(join(qaConfig, "config.toml"), localConfig);
   const migrations = join(qaConfig, "migrations");
   if (!existsSync(migrations)) symlinkSync(join(source, "migrations"), migrations, "dir");
 
   console.log("Starting local Supabase project " + project);
+  if (nativeDir) {
+    const result = JSON.parse(cli("stack", "start", "--runtime", "native", "--eager",
+      "-x", "realtime,functions,studio,mail,analytics,pooler", "--output-format", "json"));
+    if (result.runtime !== "native") throw new Error("Expected a native Supabase stack");
+    const status = verifyEndpoints(result.env);
+    // Native stack start initializes Supabase services without applying app migrations.
+    cli("migration", "up", "--local");
+    return status;
+  }
+
   cli("start", "-x", "studio,logflare,postgres-meta,vector,realtime,imgproxy,edge-runtime,mailpit,supavisor");
   expectPublishedPort("kong", 8000, 54321);
   expectPublishedPort("db", 5432, 54322);
-  const status = JSON.parse(cli("status", "-o", "json"));
+  return verifyEndpoints(JSON.parse(cli("status", "-o", "json")));
+}
+
+function verifyEndpoints(status) {
   const db = new URL(status.DB_URL);
   if (status.API_URL !== api || db.protocol !== "postgresql:" ||
       db.host !== "127.0.0.1:54322" || db.pathname !== "/postgres" ||
@@ -93,16 +108,21 @@ async function seed(serviceKey, anonKey) {
 }
 
 async function main() {
-  if (!socket.startsWith("/") || !existsSync(socket)) {
+  if (!nativeDir && (!socket.startsWith("/") || !existsSync(socket))) {
     throw new Error("Set FORGE_QA_DOCKER_SOCKET to an existing local Unix Docker socket");
   }
 
   const action = process.argv[2];
   if (action === "stop" || action === "reset") {
     if (!existsSync(join(state, "supabase", "config.toml"))) return;
-    const args = ["stop", "--project-id", project];
-    if (action === "reset") args.push("--no-backup");
-    cli(...args);
+    if (nativeDir) {
+      if (action === "reset") cli("stack", "destroy", "--yes");
+      else cli("stack", "stop");
+    } else {
+      const args = ["stop", "--project-id", project];
+      if (action === "reset") args.push("--no-backup");
+      cli(...args);
+    }
     console.log(action === "reset" ? "QA database reset. Run pnpm qa to seed again." : "QA database stopped.");
     return;
   }
@@ -114,7 +134,7 @@ async function main() {
   const status = startDatabase();
   await seed(status.SERVICE_ROLE_KEY, status.ANON_KEY);
   console.log(`Open http://${localHost}:${appPort} in Chrome or Chromium.`);
-  console.log(`Synthetic logins are in .visual-qa/accounts.json. Coach invite code is ${inviteCode}.`);
+  console.log(`Synthetic logins are in ${join(state, "accounts.json")}. Coach invite code is ${inviteCode}.`);
 
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-H", localHost, "-p", String(appPort)], {
     env: {

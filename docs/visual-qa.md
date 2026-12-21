@@ -61,3 +61,32 @@ different migrations.
 If Docker runs out of space, check the Docker daemon's storage before
 retrying. If Next.js detects an existing dev process for this checkout, stop
 that process or use a separate clean worktree.
+
+## Docker-free mode
+
+On supported Linux and macOS systems, Supabase CLI 2.122.0 also offers an
+experimental native runtime. Use it when Docker storage is constrained. It
+runs the real Postgres, Auth, REST and Storage services and uses the same
+Forge migrations and synthetic accounts.
+
+From `forge-next`, choose a dedicated writable directory outside the repo.
+The example uses the temporary disk, so the fixtures can disappear when the
+machine restarts.
+
+```sh
+export FORGE_QA_NATIVE_DIR="$(mktemp -d /tmp/forge-native-qa.XXXXXX)"
+pnpm qa
+```
+
+Keep that variable set for `pnpm qa:stop` and `pnpm qa:reset`. Generated
+credentials are in `$FORGE_QA_NATIVE_DIR/accounts.json`. The CLI also writes its
+port registry to `~/.supabase` and downloads pinned native bundles from GitHub
+on first start. A sandbox needs write access to that registry. If a managed
+environment requires an HTTP proxy, its policies must allow those downloads.
+Use a locally writable directory with enough space for the bundles and
+database. Stop other stacks using 54321 or 54322 before starting this one.
+
+If the checkout disk is also tight, put the QA checkout and its Next.js
+build output on the larger disk. Moving the database alone does not move
+`forge-next/.next`. Allow room for the dependencies and Next.js cache as
+well as the native bundles.
