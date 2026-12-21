@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run --project=unit",
+    "test:e2e": "node scripts/linking-e2e.mjs",
     "test:storybook": "vitest run --project=storybook",
     "test:forge-plan": "cd sandbox && PYTHONPATH=. python3 -m unittest forge_plan.test_forge_plan -v",
     "test:watch": "vitest",
