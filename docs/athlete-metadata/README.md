@@ -55,4 +55,4 @@ The database test creates and removes a disposable database. It tests the real l
 
 See [QA.md](./QA.md) for authenticated UI and agent checks. The preview shares production Supabase. Migration `20261111005806_athlete_metadata.sql` was applied to production `forge2` on November 11, 2026; its filename matches the version recorded by Supabase.
 
-Apply `20261222203254_metadata_invite_normalization.sql` before testing alphanumeric invites on the shared database. It replaces the preview lookup function to use the same code normalization as linking.
+Supabase recorded `20261222204531_metadata_invite_normalization.sql` on the shared production database. It replaces the preview lookup function to use the same code normalization as linking.

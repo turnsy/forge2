@@ -35,7 +35,7 @@ try {
           "supabase/migrations/20261111005806_athlete_metadata.sql",
           "utf8",
         ) +
-        readFileSync("supabase/migrations/20261222203254_metadata_invite_normalization.sql", "utf8") +
+        readFileSync("supabase/migrations/20261222204531_metadata_invite_normalization.sql", "utf8") +
         readFileSync("supabase/tests/athlete-metadata.sql", "utf8"),
     ),
   );
