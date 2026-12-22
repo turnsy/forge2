@@ -21,9 +21,15 @@ EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
 ```
 
-A phone can't reach `localhost` on your computer; use its network address.
+To use the web app on your computer as the server, run `pnpm dev` in
+`forge-next` with its two `NEXT_PUBLIC_SUPABASE_*` settings. The iOS simulator
+reaches it at `http://localhost:3000`; a phone needs your computer's network
+address instead. Vercel previews don't work as the server because they ask for a
+Vercel login.
+
 Google sign-in and email confirmation return to `forge://auth/callback`, which
-must be in the Supabase project's redirect URLs.
+must be in the Supabase project's redirect URLs. In Expo Go that address is
+`exp://<your computer>:8081/--/auth/callback` instead.
 
 ## Layout
 
