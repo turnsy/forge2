@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Animated, Platform, Pressable, type GestureResponderEvent } from "react-native";
 import { makeStyles, useTheme } from "@/theme/theme";
-import { fonts, radius } from "@/theme/tokens";
+import { radius } from "@/theme/tokens";
 import { Glass } from "./glass";
-import { Text } from "./text";
 
 type TabIcon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
+/** Only the icon shows. The title is read aloud by screen readers. */
 export type TabItem = { name: string; title: string; icon: TabIcon };
 
-export const TAB_PICKER_HEIGHT = 62;
+export const TAB_PICKER_HEIGHT = 56;
 const INSET = 4;
 /** Movement that turns a tap into a drag. */
 const DRAG_START = 8;
@@ -88,10 +88,7 @@ export function TabPicker({
             onPress={() => onSelect(position)}
             style={styles.tab}
           >
-            <Icon size={22} strokeWidth={selected ? 2.2 : 1.8} color={selected ? colors.accent : colors.text} />
-            <Text variant="caption" maxFontSizeMultiplier={1.2} numberOfLines={1} style={styles.label}>
-              {title}
-            </Text>
+            <Icon size={24} strokeWidth={selected ? 2.2 : 1.8} color={selected ? colors.accent : colors.text} />
           </Pressable>
         );
       })}
@@ -117,6 +114,5 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: radius.full,
     backgroundColor: colors.lens,
   },
-  tab: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", gap: 2 },
-  label: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14 },
+  tab: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" },
 }));

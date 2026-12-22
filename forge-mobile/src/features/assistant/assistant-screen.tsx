@@ -3,7 +3,7 @@ import { ChevronRight, ClipboardList, History, SquarePen } from "lucide-react-na
 import { useRef, useState, type ComponentRef } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, EdgeFade, ForgeMark, ForgeWorking, IconButton, Text, TopBar, usePageFrame } from "@/components/ui";
+import { EdgeFade, ForgeMark, ForgeWorking, IconButton, Text, TopBar, usePageFrame } from "@/components/ui";
 import { useServices } from "@/lib/services/context";
 import { useMe } from "@/lib/services/session";
 import { makeStyles, useTheme } from "@/theme/theme";
@@ -22,8 +22,6 @@ const ACTIVITY_LABELS: Record<AssistantActivity, string> = {
   building: "Building the plan",
   validating: "Checking the plan",
 };
-
-const SUGGESTIONS = ["Build a 4-week strength block", "Write a plan for a new athlete"];
 
 export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
   const styles = useStyles();
@@ -67,7 +65,7 @@ export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
         {started ? (
           <Messages conversation={conversation} onAnswer={store.answer} onOpenPlan={onOpenPlan} />
         ) : (
-          <Welcome onPick={(text) => store.send({ text, mentions: [], attachments: [] })} />
+          <Welcome />
         )}
       </ScrollView>
 
@@ -111,7 +109,7 @@ export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
   );
 }
 
-function Welcome({ onPick }: { onPick: (text: string) => void }) {
+function Welcome() {
   const styles = useStyles();
   const { colors } = useTheme();
   const { fullName } = useMe();
@@ -121,13 +119,8 @@ function Welcome({ onPick }: { onPick: (text: string) => void }) {
         <ForgeMark size={44} color={colors.accent} />
       </View>
       <Text variant="display" align="center">
-        What are we building, {firstName(fullName)}?
+        Welcome back, {firstName(fullName)}
       </Text>
-      <View style={styles.suggestions}>
-        {SUGGESTIONS.map((suggestion) => (
-          <Button key={suggestion} label={suggestion} variant="secondary" size="sm" onPress={() => onPick(suggestion)} />
-        ))}
-      </View>
     </>
   );
 }
@@ -260,7 +253,6 @@ const useStyles = makeStyles((colors) => ({
   },
   welcome: { flexGrow: 1, justifyContent: "center" },
   mark: { alignItems: "center", paddingBottom: space.sm },
-  suggestions: { alignItems: "center", gap: space.sm },
   user: {
     alignSelf: "flex-end",
     maxWidth: "85%",

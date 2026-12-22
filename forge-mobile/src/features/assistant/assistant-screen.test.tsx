@@ -12,7 +12,8 @@ it("asks questions, writes a plan and opens it", async () => {
     </AssistantProvider>,
     DEMO_COACH_ID,
   );
-  await fireEvent.press(await screen.findByText("Build a 4-week strength block"));
+  await fireEvent.changeText(await screen.findByLabelText("Message"), "Build a 4-week strength block");
+  await fireEvent.press(screen.getByLabelText("Send"));
   await fireEvent.press(await screen.findByText("3 days"));
   await fireEvent.press(screen.getByText("Confirm"));
   await screen.findByText("Which lifts should the block focus on?");
