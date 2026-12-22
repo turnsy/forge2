@@ -1,0 +1,43 @@
+# Forge mobile
+
+The coach and athlete apps for iOS and Android, built with Expo.
+
+## Run
+
+From the repo root run `pnpm install`, then from this folder:
+
+```sh
+pnpm start       # the app; press i, a or w, or scan the code with a phone
+pnpm storybook   # the same app with the design system at /storybook
+pnpm typecheck && pnpm lint && pnpm test
+```
+
+With no settings the app runs a demo: sample accounts and data kept in memory.
+To use a real server, set all three of these in `.env.local`:
+
+```sh
+EXPO_PUBLIC_API_URL=https://your-forge-web-app
+EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+```
+
+A phone can't reach `localhost` on your computer; use its network address.
+Google sign-in and email confirmation return to `forge://auth/callback`, which
+must be in the Supabase project's redirect URLs.
+
+## Layout
+
+- `src/theme`: colors, type and spacing for light, dark, coach and athlete.
+- `src/components/ui`: the design system. Each component has a story beside it.
+- `src/features`: screens and their logic, grouped by subject.
+- `src/app`: routes only. They connect screens to navigation.
+- `src/lib`: the server, session and demo behind one `Services` type.
+
+Run `pnpm storybook:generate` after changing `.rnstorybook/main.ts`.
+
+## The assistant
+
+Its replies are scripted in every build, including ones connected to a server.
+The chat only knows the `Assistant` type in `src/features/assistant/types.ts`.
+To connect the real one, implement `send` over its event stream and return it
+from `src/lib/live/services.ts`.

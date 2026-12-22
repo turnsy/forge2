@@ -1,5 +1,15 @@
 # AGENTS.md
 
+## Layout
+
+- `forge-next/`: the web app and the API both apps use.
+- `forge-mobile/`: the iOS and Android app (Expo). See [its README](./forge-mobile/README.md).
+- `packages/core/`: types, plan logic and the API client shared by both, imported as `@forge/core/*`.
+
+Logic that both apps need belongs in `packages/core`, without React, Next.js or
+React Native. New server operations go in its `api/contract.ts`; the web server
+implements them, and the mobile demo's in-memory version must match.
+
 Build a coaching app with separate `/coach` and `/athlete` experiences using Next.js App Router, Supabase Auth/Postgres, Next.js AI, JSON schemas, and **Vercel Sandbox** (Python) for plan artifact execution.
 
 **Plan generation (v1):** See [docs/plan-generation/README.md](./docs/plan-generation/README.md) — coach-only in-memory plan create/iterate via chat, Vercel AI Gateway, server-side upload normalization, **Vercel Sandbox** (Python) codegen + `loadWorkoutPlan()` validation. No DB writes in v1. Ephemeral uploads: [supabase-draft-uploads.md](./docs/plan-generation/supabase-draft-uploads.md).
@@ -11,6 +21,7 @@ Rules:
 - All reusable components must live in `/forge-next/components`.
 - Maintain a central shared theme and a clean, minimal design system used across both apps.
 - Prefer composition and shared primitives over one-off styled components.
+- In the mobile app, shared UI lives in `forge-mobile/src/components/ui/`, and each component has a story.
 - Put shared UI in `forge-next/components/ui/`; reuse those primitives before adding bespoke components in feature folders.
 - Keep business logic, permissions, AI transforms, and data shaping out of React page files.
 - Enforce auth and authorization on the server.
