@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { artifactStructureKey } from "@/lib/coach/artifact-scroll";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 function makePlan(weekCount: number): WorkoutPlan {
   return {

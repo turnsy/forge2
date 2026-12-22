@@ -4,7 +4,7 @@ import {
   makeExercise,
   makeSet,
   makeWorkoutPlan,
-} from "@/lib/plans/__tests__/fixtures";
+} from "@forge/core/testing/plan-fixtures";
 import { summarizePlan } from "@/lib/plans/summarize-plan";
 
 function minimalValidPlan() {

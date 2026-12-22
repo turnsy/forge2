@@ -1,5 +1,5 @@
 import { queryActiveAssignedPlan } from "@/lib/athlete/plan/assigned-plan-data";
-import type { AssignedPlan } from "@/lib/athlete/plan/assigned-plan-data";
+import type { AssignedPlan } from "@forge/core/athlete/plan/types";
 import { getCoachAthleteRelationship } from "@/lib/links/repository";
 import { toToolError, toToolNotFound } from "./db-tool-errors";
 

@@ -1,7 +1,7 @@
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 import { createCoachExercise, findExactExercise } from "./repository";
 import { getAccessibleExercise } from "./confirm-selection";
-import { normalizeExercise } from "./normalize";
+import { normalizeExercise } from "@forge/core/exercises/normalize";
 
 /** Preserve confirmed selections; imported names use exact lookup or a new private entry. */
 export async function preparePlanExerciseResolution(

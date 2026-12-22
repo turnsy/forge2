@@ -30,25 +30,29 @@ import { PlanExerciseBlock } from "@/components/plan/plan-exercise-block";
 import { ExerciseResolutionControls } from "@/components/plan/exercise-resolution-controls";
 import { ExerciseBasisControl } from "@/components/plan/exercise-basis-control";
 import { athleteExerciseCardClassName } from "@/components/plan/plan-athlete-parts";
-import { formatReps, exerciseHasPercentageSets } from "@/lib/plans/display";
-import { parseRepsValue } from "@/lib/plans/parse-reps";
-import { reorderSetsInExercise } from "@/lib/plans/reorder-sets";
+import { formatReps, exerciseHasPercentageSets } from "@forge/core/plans/display";
+import { parseRepsValue } from "@forge/core/plans/parse-reps";
+import { reorderSetsInExercise } from "@forge/core/plans/reorder-sets";
 import {
-  createDefaultBlock,
-  createDefaultExercise,
-  createDefaultSet,
-  createDefaultSupersetBlock,
-  createExerciseId,
-  createSetId,
-} from "@/lib/plans/plan-defaults";
-import { createBlockId, isSupersetBlock } from "@/lib/plans/day-blocks";
+  addExerciseBlock,
+  addExerciseToBlock,
+  addSupersetBlock,
+  appendSet,
+  moveExerciseInBlock,
+  removeExercise,
+  removeSet,
+  updateExercise,
+  updatePlannedSet,
+} from "@forge/core/plans/day-editor";
+import { createExerciseId } from "@forge/core/plans/plan-defaults";
+import { isSupersetBlock } from "@forge/core/plans/day-blocks";
 import type {
   Day,
   Exercise,
   ExactPlannedSet,
   SetTarget,
   Set,
-} from "@/lib/plans/workout-plan";
+} from "@forge/core/plans/workout-plan";
 import {
   accordionContentCardClass,
   accordionNestedClass,
@@ -83,27 +87,6 @@ function ensureExerciseId(exercise: Exercise): Exercise {
   }
 
   return { ...exercise, id: createExerciseId() };
-}
-
-function cloneSetFromPrevious(previous: Set): Set {
-  if (previous.planned.type !== "exact") {
-    return createDefaultSet();
-  }
-
-  return {
-    id: createSetId(),
-    planned: {
-      type: "exact",
-      reps: previous.planned.reps,
-      target: structuredClone(previous.planned.target),
-      tempo: previous.planned.tempo,
-      restSeconds: previous.planned.restSeconds,
-      notes: previous.planned.notes,
-    },
-    actual: null,
-    status: "planned",
-    locked: false,
-  };
 }
 
 const mobileFieldLabelClass =
@@ -313,13 +296,10 @@ function EditableExerciseBlock({
 
   const editableSets = exercise.sets.filter(isSetEditable);
 
-  function updateSet(setIndex: number, updater: (set: Set) => Set) {
-    onExerciseChange({
-      ...exercise,
-      sets: exercise.sets.map((set, index) =>
-        index === setIndex ? updater(set) : set,
-      ) as typeof exercise.sets,
-    });
+  function editSet(set: Set, edit: () => Exercise) {
+    if (isSetEditable(set)) {
+      onExerciseChange(edit());
+    }
   }
 
   function handleSetDragEnd(event: DragEndEvent) {
@@ -443,78 +423,20 @@ function EditableExerciseBlock({
                           autoFocusSetIdRef.current = null;
                         }
                       }}
-                      onRepsChange={(value) => {
-                        if (!isSetEditable(set)) {
-                          return;
-                        }
-
-                        updateSet(setIndex, (current) => {
-                          if (current.planned.type !== "exact") {
-                            return current;
-                          }
-
-                          return {
-                            ...current,
-                            status: "planned",
-                            planned: {
-                              ...current.planned,
-                              reps: parseRepsValue(value),
-                            },
-                          };
-                        });
-                      }}
-                      onTargetUpdate={(target) => {
-                        if (!isSetEditable(set)) {
-                          return;
-                        }
-
-                        updateSet(setIndex, (current) => {
-                          if (current.planned.type !== "exact") {
-                            return current;
-                          }
-
-                          return {
-                            ...current,
-                            status: "planned",
-                            planned: {
-                              ...current.planned,
-                              target,
-                            },
-                          };
-                        });
-                      }}
-                      onNotesChange={(value) => {
-                        if (!isSetEditable(set)) {
-                          return;
-                        }
-
-                        updateSet(setIndex, (current) => {
-                          if (current.planned.type !== "exact") {
-                            return current;
-                          }
-
-                          return {
-                            ...current,
-                            status: "planned",
-                            planned: {
-                              ...current.planned,
-                              notes: value || undefined,
-                            },
-                          };
-                        });
-                      }}
-                      onDelete={() => {
-                        if (!isSetEditable(set)) {
-                          return;
-                        }
-
-                        onExerciseChange({
-                          ...exercise,
-                          sets: exercise.sets.filter(
-                            (_, index) => index !== setIndex,
-                          ) as typeof exercise.sets,
-                        });
-                      }}
+                      onRepsChange={(value) =>
+                        editSet(set, () =>
+                          updatePlannedSet(exercise, setIndex, { reps: parseRepsValue(value) }),
+                        )
+                      }
+                      onTargetUpdate={(target) =>
+                        editSet(set, () => updatePlannedSet(exercise, setIndex, { target }))
+                      }
+                      onNotesChange={(value) =>
+                        editSet(set, () =>
+                          updatePlannedSet(exercise, setIndex, { notes: value || undefined }),
+                        )
+                      }
+                      onDelete={() => editSet(set, () => removeSet(exercise, setIndex))}
                     />
                   ))}
                 </SortableContext>
@@ -533,14 +455,10 @@ function EditableExerciseBlock({
             aria-label="Add set"
             disabled={disabled}
             onClick={() => {
-            const lastSet = exercise.sets.at(-1);
-            const nextSet = lastSet ? cloneSetFromPrevious(lastSet) : createDefaultSet();
-            autoFocusSetIdRef.current = nextSet.id;
-            onExerciseChange({
-              ...exercise,
-              sets: [...exercise.sets, nextSet] as typeof exercise.sets,
-            });
-          }}
+              const next = appendSet(exercise);
+              autoFocusSetIdRef.current = next.sets.at(-1)!.id;
+              onExerciseChange(next);
+            }}
           >
             Add
           </Button>
@@ -560,67 +478,6 @@ export function PlanEditableDay({
 }: PlanEditableDayProps) {
   const editableDay = cloneDayForEditing(day);
 
-  function emitChange(nextDay: Day) {
-    onChange(nextDay);
-  }
-
-  function updateBlock(blockPos: number, block: typeof editableDay.blocks[number]) {
-    const nextBlocks = [...editableDay.blocks];
-    nextBlocks[blockPos] = block;
-    emitChange({ ...editableDay, blocks: nextBlocks as typeof editableDay.blocks });
-  }
-
-  function moveExerciseInBlock(
-    blockPos: number,
-    exercisePosInBlock: number,
-    direction: -1 | 1,
-  ) {
-    const block = editableDay.blocks[blockPos];
-    if (!block) {
-      return;
-    }
-
-    const targetIndex = exercisePosInBlock + direction;
-    if (targetIndex < 0 || targetIndex >= block.exercises.length) {
-      return;
-    }
-
-    const nextExercises = [...block.exercises];
-    const [movedExercise] = nextExercises.splice(exercisePosInBlock, 1);
-    nextExercises.splice(targetIndex, 0, movedExercise);
-
-    updateBlock(blockPos, {
-      ...block,
-      exercises: nextExercises as typeof block.exercises,
-    });
-  }
-
-  function deleteExercise(blockPos: number, exercisePosInBlock: number) {
-    const block = editableDay.blocks[blockPos];
-    if (!block) {
-      return;
-    }
-
-    if (block.exercises.length > 1) {
-      updateBlock(blockPos, {
-        ...block,
-        exercises: block.exercises.filter(
-          (_, index) => index !== exercisePosInBlock,
-        ) as typeof block.exercises,
-      });
-      return;
-    }
-
-    if (editableDay.blocks.length <= 1) {
-      return;
-    }
-
-    emitChange({
-      ...editableDay,
-      blocks: editableDay.blocks.filter((_, index) => index !== blockPos) as typeof editableDay.blocks,
-    });
-  }
-
   return (
     <div
       className={`space-y-6 ${disabled ? "pointer-events-none opacity-50" : ""}`}
@@ -634,7 +491,7 @@ export function PlanEditableDay({
         aria-label="Day name"
         className="font-semibold"
         onChange={(event) =>
-          emitChange({
+          onChange({
             ...editableDay,
             name: event.target.value || undefined,
           })
@@ -647,26 +504,27 @@ export function PlanEditableDay({
           className={isSupersetBlock(block) ? athleteExerciseCardClassName() : "space-y-4"}
         >
           {isSupersetBlock(block) ? <BlockHeader block={block} isSuperset /> : null}
-          {block.exercises.map((exercise, exercisePosInBlock) => (
+          {block.exercises.map((exercise, exercisePos) => (
             <EditableExerciseBlock
               key={exercise.id}
               exercise={exercise}
-              exerciseIndex={exercisePosInBlock}
+              exerciseIndex={exercisePos}
               exerciseCount={block.exercises.length}
               disabled={disabled}
               isSetEditable={isSetEditable}
               isExerciseEditable={isExerciseEditableFn(exercise)}
-              onExerciseChange={(nextExercise) => {
-                updateBlock(blockPos, {
-                  ...block,
-                  exercises: block.exercises.map((current, index) =>
-                    index === exercisePosInBlock ? nextExercise : current,
-                  ) as typeof block.exercises,
-                });
-              }}
-              onDeleteExercise={() => deleteExercise(blockPos, exercisePosInBlock)}
-              onMoveUp={() => moveExerciseInBlock(blockPos, exercisePosInBlock, -1)}
-              onMoveDown={() => moveExerciseInBlock(blockPos, exercisePosInBlock, 1)}
+              onExerciseChange={(next) =>
+                onChange(updateExercise(editableDay, { blockPos, exercisePos }, () => next))
+              }
+              onDeleteExercise={() =>
+                onChange(removeExercise(editableDay, { blockPos, exercisePos }))
+              }
+              onMoveUp={() =>
+                onChange(moveExerciseInBlock(editableDay, { blockPos, exercisePos }, -1))
+              }
+              onMoveDown={() =>
+                onChange(moveExerciseInBlock(editableDay, { blockPos, exercisePos }, 1))
+              }
             />
           ))}
           {isSupersetBlock(block) ? (
@@ -679,15 +537,7 @@ export function PlanEditableDay({
                 icon={<PlusIcon />}
                 aria-label="Add exercise to superset"
                 disabled={disabled}
-                onClick={() => {
-                  updateBlock(blockPos, {
-                    ...block,
-                    exercises: [
-                      ...block.exercises,
-                      createDefaultExercise(),
-                    ] as typeof block.exercises,
-                  });
-                }}
+                onClick={() => onChange(addExerciseToBlock(editableDay, blockPos))}
               >
                 Add exercise
               </Button>
@@ -705,18 +555,7 @@ export function PlanEditableDay({
           icon={<PlusIcon />}
           aria-label="Add exercise"
           disabled={disabled}
-          onClick={() => {
-            emitChange({
-              ...editableDay,
-              blocks: [
-                ...editableDay.blocks,
-                {
-                  ...createDefaultBlock(),
-                  id: createBlockId(),
-                },
-              ] as typeof editableDay.blocks,
-            });
-          }}
+          onClick={() => onChange(addExerciseBlock(editableDay))}
         >
           Add exercise
         </Button>
@@ -728,18 +567,7 @@ export function PlanEditableDay({
           icon={<PlusIcon />}
           aria-label="Add superset"
           disabled={disabled}
-          onClick={() => {
-            emitChange({
-              ...editableDay,
-              blocks: [
-                ...editableDay.blocks,
-                {
-                  ...createDefaultSupersetBlock(),
-                  id: createBlockId(),
-                },
-              ] as typeof editableDay.blocks,
-            });
-          }}
+          onClick={() => onChange(addSupersetBlock(editableDay))}
         >
           Add superset
         </Button>

@@ -1,31 +1,20 @@
 import { unstable_noStore as noStore } from "next/cache";
-import { ServiceErrorCode, serviceError, type ServiceResult } from "@/lib/errors/service-error";
+import { ServiceErrorCode, serviceError, type ServiceResult } from "@forge/core/errors/service-error";
 import { loadWorkoutPlan } from "@/lib/plans/validate";
-import type { ActualSet, WorkoutPlan } from "@/lib/plans/workout-plan";
-import { applySetActuals } from "@/lib/athlete/plan/domain";
+import type { ActualSet, WorkoutPlan } from "@forge/core/plans/workout-plan";
+import { applySetActuals } from "@forge/core/athlete/plan/domain";
 import { getAthleteCoachLink } from "@/lib/links/repository";
+import type { AssignedPlan } from "@forge/core/athlete/plan/types";
 import { createClient } from "@/utils/supabase/server";
-import { type SetCompletionStatus } from "@/lib/athlete/plan/domain";
+import { type SetCompletionStatus } from "@forge/core/athlete/plan/domain";
 import {
   ASSIGNED_PLAN_COLUMNS,
   mapAssignedPlanRow,
   queryActiveAssignedPlan,
-  type AssignedPlan,
+  type AssignedPlanRow,
 } from "@/lib/athlete/plan/assigned-plan-data";
 
 type AthletePlanClient = Awaited<ReturnType<typeof createClient>>;
-
-type AssignedPlanRow = {
-  id: string;
-  athlete_id: string;
-  coach_id: string;
-  plan_data: unknown;
-  status: "active" | "completed" | "unassigned";
-  assigned_at: string;
-  completed_at: string | null;
-  unassigned_at: string | null;
-  plan_version_id: string | null;
-};
 
 export type { AssignedPlan };
 export { mapAssignedPlanRow };

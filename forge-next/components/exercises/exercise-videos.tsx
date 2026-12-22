@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { Button, Message } from "@/components/ui";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 type Videos = Record<string, string | null>;
 const VideoContext = createContext<Videos>({});

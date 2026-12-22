@@ -4,7 +4,8 @@ import { useState } from "react";
 import { VideoIcon } from "@/components/icons/video-icon";
 import { Button, IconButton, Input, Message } from "@/components/ui";
 import { Modal } from "@/components/ui/modal";
-import { exerciseVideoInput } from "@/lib/exercises/video-url";
+import { forgeApi } from "@/lib/api/client";
+import { exerciseVideoInput } from "@forge/core/exercises/video-url";
 import {
   notifyExerciseVideoChanged,
   useExerciseVideo,
@@ -45,27 +46,12 @@ export function ExerciseVideoEditor({
     try {
       let id = exerciseId;
       if (!id) {
-        const response = await fetch("/api/coach/exercises/confirm", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ name }),
-        });
-        const result = await response.json();
-        if (!response.ok)
-          throw new Error(result.error ?? "Could not create exercise.");
-        id = result.exercise.id as string;
+        id = (await forgeApi.coach.confirmExercise({ name })).id;
         onResolved?.(id);
       }
-      const response = await fetch(`/api/coach/exercises/${id}/video`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
-      const result = await response.json();
-      if (!response.ok)
-        throw new Error(result.error ?? "Could not save exercise video.");
-      notifyExerciseVideoChanged(id, result.videoUrl);
-      onSaved?.(result.videoUrl);
+      const savedUrl = await forgeApi.coach.setExerciseVideo(id, parsed.data.videoUrl);
+      notifyExerciseVideoChanged(id, savedUrl);
+      onSaved?.(savedUrl);
       setOpen(false);
     } catch (e) {
       setError((e as Error).message);

@@ -1,5 +1,5 @@
 import type { SendTurnPayload } from "eve/client";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export const FORGE_CLIENT_CONTEXT_MARKER = "forge";
 

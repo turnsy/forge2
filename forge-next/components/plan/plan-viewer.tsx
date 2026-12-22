@@ -1,7 +1,7 @@
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 import { PlanDayNavigator } from "@/components/plan/plan-day-navigator";
 import { PlanViewerMeta } from "@/components/plan/plan-viewer-meta";
-import type { PlanViewerView } from "@/components/plan/plan-set-table";
+import type { PlanViewerView } from "@forge/core/plans/types";
 
 export function PlanViewer({
   plan,

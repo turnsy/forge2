@@ -17,8 +17,8 @@ import {
   acceptCoachLinkAction,
   rejectCoachLinkAction,
 } from "@/lib/links/actions";
-import { formatDate } from "@/lib/format/date";
-import type { PendingInvite } from "@/lib/links/types";
+import { formatDate } from "@forge/core/format/date";
+import type { PendingInvite } from "@forge/core/links/types";
 
 function PendingInviteRow({
   invite,

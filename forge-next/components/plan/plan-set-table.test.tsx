@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { PlanSetTable } from "@/components/plan/plan-set-table";
-import { makeSet } from "@/lib/plans/__tests__/fixtures";
+import { makeSet } from "@forge/core/testing/plan-fixtures";
 
 describe("PlanSetTable", () => {
   it("shows inline status pills and parenthesized actual values in coach view", () => {

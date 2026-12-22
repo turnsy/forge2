@@ -18,7 +18,7 @@ import {
 } from "@/lib/auth/signup-cookies";
 import { homePath } from "@/lib/auth/routes";
 import { getRequestOrigin } from "@/lib/auth/origin";
-import type { AuthActionResult, AuthProvider } from "@/lib/auth/types";
+import type { AuthActionResult, AuthProvider } from "@forge/core/auth/types";
 
 function failure(error: string): AuthActionResult {
   return { ok: false, error };

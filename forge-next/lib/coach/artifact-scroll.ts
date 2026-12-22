@@ -1,4 +1,4 @@
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 /** Stable shape fingerprint for detecting agent artifact loads vs in-place edits. */
 export function artifactStructureKey(plan: WorkoutPlan): string {

@@ -1,7 +1,12 @@
 import { createClient } from "@/utils/supabase/data-client";
 
-export type LibraryExercise = { id: string; name: string; video_url?: string | null };
-export type ExerciseUsage = { templates: number; assignments: number };
+import type {
+  ExerciseManagementInput,
+  ExerciseUsage,
+  LibraryExercise,
+} from "@forge/core/exercises/types";
+
+export type { ExerciseUsage, LibraryExercise };
 
 export async function listCoachExercises(coachId: string, query = "", page = 1) {
   const db = await createClient();
@@ -28,7 +33,7 @@ export async function exerciseUsage(exerciseId: string): Promise<ExerciseUsage |
 
 export async function manageExercise(
   exerciseId: string,
-  input: { name?: string; archive?: boolean; replacementId?: string },
+  input: ExerciseManagementInput,
 ) {
   const db = await createClient();
   const { error } = await db.rpc("manage_coach_exercise", {

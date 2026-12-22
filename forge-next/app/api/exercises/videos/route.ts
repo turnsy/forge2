@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth/session";
 import { createClient } from "@/utils/supabase/server";
-import { exerciseVideoIds } from "@/lib/exercises/video-url";
+import { exerciseVideoIds } from "@forge/core/exercises/video-url";
 
 export async function POST(request: Request) {
   if (!(await getAuthUser()))

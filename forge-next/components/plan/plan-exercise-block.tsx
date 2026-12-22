@@ -4,8 +4,9 @@ import { useExerciseVideo } from "@/components/exercises/exercise-videos";
 import type { AccordionVariant } from "@/components/ui/accordion";
 import { ExerciseBasisLabel } from "@/components/plan/exercise-basis-label";
 import { ExerciseVideoButton } from "@/components/plan/exercise-video-button";
-import { PlanSetTable, type PlanViewerView } from "@/components/plan/plan-set-table";
-import type { Exercise } from "@/lib/plans/workout-plan";
+import { PlanSetTable } from "@/components/plan/plan-set-table";
+import type { PlanViewerView } from "@forge/core/plans/types";
+import type { Exercise } from "@forge/core/plans/workout-plan";
 
 export function PlanExerciseBlock({
   exercise,

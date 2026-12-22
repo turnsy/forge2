@@ -1,8 +1,8 @@
 "use client";
 
 import { ExerciseSearchField } from "@/components/plan/exercise-search-field";
-import { NEW_EXERCISE_PLACEHOLDER } from "@/lib/plans/plan-defaults";
-import type { Exercise } from "@/lib/plans/workout-plan";
+import { NEW_EXERCISE_PLACEHOLDER } from "@forge/core/plans/plan-defaults";
+import type { Exercise } from "@forge/core/plans/workout-plan";
 
 export function ExerciseResolutionControls({
   exercise,

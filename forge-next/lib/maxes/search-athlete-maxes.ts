@@ -1,5 +1,5 @@
-import { normalizeExercise } from "@/lib/exercises/normalize";
-import { groupMaxesByExercise, type ExerciseMaxSummary } from "@/lib/maxes/group-by-exercise";
+import { normalizeExercise } from "@forge/core/exercises/normalize";
+import { groupMaxesByExercise, type ExerciseMaxSummary } from "@forge/core/maxes/group-by-exercise";
 import { listAthleteMaxesWithExerciseNames } from "@/lib/maxes/list-with-exercise-names";
 
 export type AthleteMaxSearchResult = ExerciseMaxSummary & {

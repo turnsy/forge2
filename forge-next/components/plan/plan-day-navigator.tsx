@@ -6,18 +6,18 @@ import { useMemo, useState } from "react";
 import { PlanDayView } from "@/components/plan/plan-day-view";
 import { PlanMobileDayPicker } from "@/components/plan/plan-mobile-day-picker";
 import { PlanStructureControls } from "@/components/plan/plan-structure-controls";
-import type { PlanViewerView } from "@/components/plan/plan-set-table";
+import type { PlanViewerView } from "@forge/core/plans/types";
 import { PageHeader, Select } from "@/components/ui";
-import type { CurrentDayLocation } from "@/lib/athlete/plan/domain";
+import type { CurrentDayLocation } from "@forge/core/athlete/plan/domain";
 import {
   clampDaySelectionForWeek,
   getDayDropdownLabel,
   getInitialDaySelection,
   getWeekDropdownLabel,
   type DaySelection,
-} from "@/lib/plans/plan-day-navigator";
-import type { Day, WorkoutPlan } from "@/lib/plans/workout-plan";
-import type { MaxValue } from "@/lib/maxes/compute-weight";
+} from "@forge/core/plans/plan-day-navigator";
+import type { Day, WorkoutPlan } from "@forge/core/plans/workout-plan";
+import type { MaxValue } from "@forge/core/maxes/compute-weight";
 
 export type PlanDayNavigatorProps = {
   plan: WorkoutPlan;

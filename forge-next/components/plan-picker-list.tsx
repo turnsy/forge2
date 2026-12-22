@@ -1,5 +1,5 @@
 import { Radio } from "@/components/ui";
-import type { CoachPlanListItem } from "@/lib/plans/types";
+import type { CoachPlanListItem } from "@forge/core/plans/types";
 
 export function PlanPickerList({
   plans,

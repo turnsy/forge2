@@ -4,8 +4,8 @@ import { PlanEditableDay } from "@/components/plan/plan-editable-day";
 import {
   isExerciseEditable,
   isSetEditable,
-} from "@/lib/plans/plan-editability";
-import type { Day, Exercise, Set, WorkoutPlan } from "@/lib/plans/workout-plan";
+} from "@forge/core/plans/plan-editability";
+import type { Day, Exercise, Set, WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export type CoachEditableDayViewProps = {
   plan: WorkoutPlan;

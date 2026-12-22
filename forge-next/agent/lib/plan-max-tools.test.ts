@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ToolContext } from "eve/tools";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 vi.mock("./with-forge-db", () => ({
   withForgeDbContextAsync: (_ctx: unknown, fn: () => unknown) => fn(),
 }));

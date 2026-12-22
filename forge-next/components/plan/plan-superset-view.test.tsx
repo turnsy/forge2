@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { PlanSupersetView } from "@/components/plan/plan-superset-view";
-import { makeSupersetBlock } from "@/lib/plans/__tests__/fixtures";
+import { makeSupersetBlock } from "@forge/core/testing/plan-fixtures";
 
 describe("PlanSupersetView", () => {
   it("renders coach view as round cards with exercise rows", () => {

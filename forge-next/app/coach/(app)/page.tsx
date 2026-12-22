@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { CoachWorkspace } from "@/components/coach/coach-workspace";
 import { ErrorState, PageContent, PageHeader, PageShell } from "@/components/ui";
-import { firstName } from "@/lib/auth/first-name";
+import { firstName } from "@forge/core/auth/first-name";
 import { requireRole } from "@/lib/auth/session";
 import { loadChatSession } from "@/lib/chat/session-storage";
-import { createEmptyWorkoutPlan } from "@/lib/plans/plan-defaults";
+import { createEmptyWorkoutPlan } from "@forge/core/plans/plan-defaults";
 import { getCoachPlanById } from "@/lib/plans/repository";
 import { isPromptBetaEnabled } from "@/lib/prompts/prompt-beta-access";
 

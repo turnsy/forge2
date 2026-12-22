@@ -4,7 +4,7 @@ import {
   hasAthletesWithDifferentActivePlan,
   shouldShowAthleteReassignWarning,
 } from "@/lib/plans/assignment";
-import type { CoachAthleteListItem } from "@/lib/athletes/types";
+import type { CoachAthleteListItem } from "@forge/core/athletes/types";
 
 const athletes: CoachAthleteListItem[] = [
   {

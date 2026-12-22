@@ -14,9 +14,9 @@ import {
   MetaItem,
   PageBackButton,
 } from "@/components/ui";
-import { computePlanCompletionPercent } from "@/lib/athlete/plan/domain";
-import { getAssignedPlanHistoryMeta } from "@/lib/athlete/plan/display";
-import type { AssignedPlan } from "@/lib/athlete/plan/repository";
+import { computePlanCompletionPercent } from "@forge/core/athlete/plan/domain";
+import { getAssignedPlanHistoryMeta } from "@forge/core/athlete/plan/display";
+import type { AssignedPlan } from "@forge/core/athlete/plan/types";
 
 function AssignmentStatusBadge({ status }: { status: AssignedPlan["status"] }) {
   const baseClass =

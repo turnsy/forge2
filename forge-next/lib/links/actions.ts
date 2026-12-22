@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { normalizeLinkError } from "@/lib/links/errors";
+import { normalizeLinkError } from "@forge/core/links/errors";
 import {
   acceptCoachLink,
   cancelCoachLinkRequest,
@@ -9,7 +9,7 @@ import {
   requestCoachLink,
   unlinkCoachAthlete,
 } from "@/lib/links/repository";
-import type { LinkActionResult } from "@/lib/links/types";
+import type { LinkActionResult } from "@forge/core/links/types";
 
 function failure(error: string): LinkActionResult {
   return { ok: false, error: normalizeLinkError(error) };

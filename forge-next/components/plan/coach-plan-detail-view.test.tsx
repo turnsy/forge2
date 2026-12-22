@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { CoachPlanDetailView } from "@/components/plan/coach-plan-detail-view";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({

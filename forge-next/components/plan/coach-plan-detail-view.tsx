@@ -5,9 +5,9 @@ import { PlanVersionHistory } from "@/components/plan/plan-version-history";
 import { PlanDayNavigator } from "@/components/plan/plan-day-navigator";
 import { PlanDetailActions } from "@/components/plan-detail-actions";
 import { PageHeader, ScrollPage } from "@/components/ui";
-import { formatDate } from "@/lib/format/date";
+import { formatDate } from "@forge/core/format/date";
 import type { CoachPlanVersionListItem } from "@/lib/plans/repository";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export function CoachPlanDetailView({
   planId,

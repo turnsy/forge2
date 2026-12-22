@@ -1,5 +1,5 @@
 import { loadWorkoutPlan, type WorkoutPlanValidationError } from "@/lib/plans/validate";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export function mergePlanTitle(plan: WorkoutPlan, title: string): WorkoutPlan {
   const trimmed = title.trim();

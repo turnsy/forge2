@@ -4,9 +4,9 @@ import {
   serviceError,
   type ServiceError,
   type ServiceResult,
-} from "@/lib/errors/service-error";
+} from "@forge/core/errors/service-error";
 import { createClient } from "@/utils/supabase/data-client";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 type PlansClient = Awaited<ReturnType<typeof createClient>>;
 

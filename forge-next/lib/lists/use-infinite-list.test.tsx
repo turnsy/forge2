@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PaginatedResult } from "@/lib/lists/types";
+import type { PaginatedResult } from "@forge/core/lists/types";
 import { useInfiniteList } from "@/lib/lists/use-infinite-list";
 
 type TestItem = { id: string; label: string };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getPrescribedTargetLabel } from "@/components/plan/plan-athlete-parts";
-import { makeSet } from "@/lib/plans/__tests__/fixtures";
+import { makeSet } from "@forge/core/testing/plan-fixtures";
 
 describe("getPrescribedTargetLabel", () => {
   it("returns computed weight when a max exists", () => {

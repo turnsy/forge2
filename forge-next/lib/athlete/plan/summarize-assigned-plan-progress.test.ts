@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   summarizeAssignedPlanProgress,
 } from "@/lib/athlete/plan/summarize-assigned-plan-progress";
-import { listFullySkippedDays } from "@/lib/athlete/plan/domain";
-import type { AssignedPlan } from "@/lib/athlete/plan/assigned-plan-data";
+import { listFullySkippedDays } from "@forge/core/athlete/plan/domain";
+import type { AssignedPlan } from "@forge/core/athlete/plan/types";
 import {
   makeBlock,
   makeDay,
   makeExercise,
   makeSet,
   makeWorkoutPlan,
-} from "@/lib/plans/__tests__/fixtures";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+} from "@forge/core/testing/plan-fixtures";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 function makeAssignment(
   plan: WorkoutPlan,

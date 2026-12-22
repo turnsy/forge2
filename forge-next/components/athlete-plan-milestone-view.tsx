@@ -3,7 +3,7 @@ import {
   milestoneDescription,
   milestoneTitle,
   type AthletePlanMilestone,
-} from "@/lib/athlete/plan/milestones";
+} from "@forge/core/athlete/plan/milestones";
 
 export function AthletePlanMilestoneView({
   milestone,

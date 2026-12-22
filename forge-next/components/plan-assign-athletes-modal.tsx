@@ -7,7 +7,7 @@ import { AssignmentModalFooter } from "@/components/assignment-modal-footer";
 import { AssignmentModalListPanel } from "@/components/list/assignment-modal-list-panel";
 import { Modal } from "@/components/ui/modal";
 import { Input, Message } from "@/components/ui";
-import type { CoachAthleteListItem } from "@/lib/athletes/types";
+import type { CoachAthleteListItem } from "@forge/core/athletes/types";
 import { useInfiniteList } from "@/lib/lists/use-infinite-list";
 import { assignPlanToAthletesAction } from "@/lib/plans/actions";
 import { hasAthletesWithDifferentActivePlan } from "@/lib/plans/assignment";

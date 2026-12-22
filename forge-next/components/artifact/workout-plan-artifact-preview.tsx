@@ -3,7 +3,7 @@ import { TurnActivityIndicator } from "@/components/chat/turn-activity-indicator
 import { MOBILE_SCROLL_END_CLASS } from "@/lib/coach/mobile-workspace-layout";
 import { isTurnInProgress, getTurnActivityLabel } from "@/lib/chat/turn-activity";
 import type { ChatStatus, ChatWorkspacePhase } from "@/lib/chat/types";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export function WorkoutPlanArtifactPreview({
   plan,

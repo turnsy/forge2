@@ -2,14 +2,14 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AthletePlanEntryView } from "@/components/athlete-plan-entry-view";
-import { completeDayInPlan } from "@/lib/athlete/plan/domain";
+import { completeDayInPlan } from "@forge/core/athlete/plan/domain";
 import {
   makeBlock,
   makeDay,
   makeExercise,
   makeSet,
-} from "@/lib/plans/__tests__/fixtures";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+} from "@forge/core/testing/plan-fixtures";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 const mockSaveSetActualsAction = vi.fn();
 const mockCompleteDayAction = vi.fn();

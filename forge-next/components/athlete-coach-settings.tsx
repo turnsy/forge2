@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { PlanEditorConfirmModal } from "@/components/plan/plan-editor-confirm-modal";
 import { Button, Card, CardFooter, CardHeader, Message } from "@/components/ui";
 import { unlinkCoachAthleteAction } from "@/lib/links/actions";
-import type { AthleteCoachLink } from "@/lib/links/types";
+import type { AthleteCoachLink } from "@forge/core/links/types";
 
 export function AthleteCoachSettings({ link }: { link: AthleteCoachLink }) {
   const router = useRouter();

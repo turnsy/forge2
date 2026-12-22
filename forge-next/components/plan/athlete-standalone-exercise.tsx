@@ -4,7 +4,7 @@ import {
   AthleteExerciseNotes,
   athleteExerciseCardClassName,
 } from "@/components/plan/plan-athlete-parts";
-import type { Exercise } from "@/lib/plans/workout-plan";
+import type { Exercise } from "@forge/core/plans/workout-plan";
 
 export function AthleteStandaloneExerciseSection({
   exercise,

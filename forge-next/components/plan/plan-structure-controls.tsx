@@ -7,8 +7,8 @@ import { PlusIcon } from "@/components/icons/plus-icon";
 import { XIcon } from "@/components/icons/x-icon";
 import { Button, IconButton } from "@/components/ui";
 import { PlanEditorConfirmModal } from "@/components/plan/plan-editor-confirm-modal";
-import type { DaySelection } from "@/lib/plans/plan-day-navigator";
-import { resolveDayLocation } from "@/lib/plans/plan-day-navigator";
+import type { DaySelection } from "@forge/core/plans/plan-day-navigator";
+import { resolveDayLocation } from "@forge/core/plans/plan-day-navigator";
 import {
   addDay,
   addWeek,
@@ -28,8 +28,8 @@ import {
   resolveSelectionAfterRemoveWeek,
   shouldConfirmDeleteDay,
   shouldConfirmDeleteWeek,
-} from "@/lib/plans/plan-structure";
-import type { Day, WorkoutPlan } from "@/lib/plans/workout-plan";
+} from "@forge/core/plans/plan-structure";
+import type { Day, WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 type PendingDelete =
   | { type: "week" }

@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { PlanExerciseBlock } from "@/components/plan/plan-exercise-block";
-import { makeExercise, makeSet } from "@/lib/plans/__tests__/fixtures";
+import { makeExercise, makeSet } from "@forge/core/testing/plan-fixtures";
 
 vi.mock("@/components/exercises/exercise-videos", () => ({
   useExerciseVideo: (id?: string) => id === "with-video" ? "https://youtu.be/demo" : undefined,

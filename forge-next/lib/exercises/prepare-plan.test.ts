@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 
 vi.mock("./repository", () => ({ findExactExercise: vi.fn(), createCoachExercise: vi.fn() }));
 vi.mock("./confirm-selection", () => ({ getAccessibleExercise: vi.fn() }));

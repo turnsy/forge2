@@ -20,13 +20,13 @@ import {
   MetaItem,
   PageBackButton,
 } from "@/components/ui";
-import { formatDate } from "@/lib/format/date";
+import { formatDate } from "@forge/core/format/date";
 import {
   filterMaxSummaries,
   groupMaxesByExercise,
   type AthleteMaxEntry,
   type ExerciseMaxSummary,
-} from "@/lib/maxes/group-by-exercise";
+} from "@forge/core/maxes/group-by-exercise";
 
 async function fetchMaxes(listUrl: string): Promise<AthleteMaxEntry[]> {
   const response = await fetch(listUrl);

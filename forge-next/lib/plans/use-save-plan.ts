@@ -1,11 +1,9 @@
 "use client";
 
+import { errorMessage } from "@forge/core/api/errors";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
+import { forgeApi } from "@/lib/api/client";
 import { useSaveArtifact, type SaveArtifactStatus } from "@/lib/chat/use-save-artifact";
-import {
-  createCoachPlanClient,
-  saveCoachPlanVersionClient,
-} from "@/lib/plans/save-plan-client";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
 
 export type { SaveArtifactStatus as SavePlanStatus } from "@/lib/chat/use-save-artifact";
 
@@ -15,33 +13,20 @@ export function useSavePlan(
 ) {
   const { save, ...rest } = useSaveArtifact<
     { plan: WorkoutPlan; title: string },
-    { planId: string; versionId: string }
+    { planId: string }
   >({
     initialStatus: options?.initialStatus,
     successStatus: "saved",
     save: async (input) => {
-      const result = planId
-        ? await saveCoachPlanVersionClient({
-            planId,
-            plan: input.plan,
-            title: input.title,
-          })
-        : await createCoachPlanClient({
-            plan: input.plan,
-            title: input.title,
-          });
-
-      if (!result.ok) {
-        return { ok: false, message: result.message };
+      try {
+        if (!planId) {
+          return { ok: true, value: await forgeApi.coach.createPlan(input) };
+        }
+        await forgeApi.coach.savePlan(planId, input);
+        return { ok: true, value: { planId } };
+      } catch (error) {
+        return { ok: false, message: errorMessage(error, "Failed to save plan") };
       }
-
-      return {
-        ok: true,
-        value: {
-          planId: result.planId,
-          versionId: result.versionId,
-        },
-      };
     },
   });
 

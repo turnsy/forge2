@@ -1,9 +1,9 @@
 import type { AccordionVariant } from "@/components/ui/accordion";
 import { PlanExerciseBlock } from "@/components/plan/plan-exercise-block";
-import type { PlanViewerView } from "@/components/plan/plan-set-table";
+import type { PlanViewerView } from "@forge/core/plans/types";
 import { PlanSupersetView } from "@/components/plan/plan-superset-view";
-import { isSupersetBlock } from "@/lib/plans/day-blocks";
-import type { Block } from "@/lib/plans/workout-plan";
+import { isSupersetBlock } from "@forge/core/plans/day-blocks";
+import type { Block } from "@forge/core/plans/workout-plan";
 
 export function PlanBlockSection({
   block,

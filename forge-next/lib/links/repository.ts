@@ -3,7 +3,7 @@ import type {
   AthleteCoachLink,
   CoachAthleteRelationship,
   PendingInvite,
-} from "@/lib/links/types";
+} from "@forge/core/links/types";
 
 type LinksClient = Awaited<ReturnType<typeof createClient>>;
 

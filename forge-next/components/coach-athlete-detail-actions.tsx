@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Message } from "@/components/ui";
 import { unlinkCoachAthleteAction } from "@/lib/links/actions";
-import type { CoachAthleteRelationship } from "@/lib/links/types";
+import type { CoachAthleteRelationship } from "@forge/core/links/types";
 
 export function CoachAthleteDetailActions({
   relationship,

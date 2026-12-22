@@ -1,4 +1,4 @@
-import type { UserRole } from "@/lib/auth/types";
+import type { UserRole } from "@forge/core/auth/types";
 import { radius, typography } from "@/lib/theme/tokens";
 import { roleBorderClass } from "@/lib/theme/roles";
 

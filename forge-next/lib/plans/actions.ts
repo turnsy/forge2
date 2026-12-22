@@ -5,7 +5,7 @@ import {
   assignPlanToAthletes,
   deleteCoachPlan,
 } from "@/lib/plans/mutations";
-import type { PlanActionResult } from "@/lib/plans/types";
+import type { PlanActionResult } from "@forge/core/plans/types";
 
 function failure(error: string): PlanActionResult {
   return { ok: false, error };

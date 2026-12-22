@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MobileAppHeader, MobileAppHeaderProvider } from "@/components/ui/mobile-app-header";
-import { createEmptyWorkoutPlan } from "@/lib/plans/plan-defaults";
+import { createEmptyWorkoutPlan } from "@forge/core/plans/plan-defaults";
 import { CoachWorkspace } from "@/components/coach/coach-workspace";
 import { SessionNavigationProvider } from "@/lib/chat/session-navigation-context";
 import type { PlanWorkspaceState } from "@/lib/chat/adapters/plan/types";

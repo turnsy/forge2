@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Input } from "@/components/ui";
-import { normalizeExercise } from "@/lib/exercises/normalize";
+import { normalizeExercise } from "@forge/core/exercises/normalize";
 
 const SEARCH_DEBOUNCE_MS = 300;
 

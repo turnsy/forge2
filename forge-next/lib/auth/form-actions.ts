@@ -9,7 +9,7 @@ import {
 import { isUserRole } from "@/lib/auth/redirects";
 import { homePath } from "@/lib/auth/routes";
 import { writeSignupRoleCookie } from "@/lib/auth/signup-cookies";
-import type { AuthActionResult, AuthProvider, UserRole } from "@/lib/auth/types";
+import type { AuthActionResult, AuthProvider, UserRole } from "@forge/core/auth/types";
 
 export async function setSignupRoleCookieAction(role: UserRole): Promise<void> {
   await writeSignupRoleCookie(role);

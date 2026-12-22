@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import type { AuthUser, Profile, UserRole } from "@/lib/auth/types";
+import type { AuthUser, Profile, UserRole } from "@forge/core/auth/types";
 import { isUserRole, getRoleMismatchRedirect } from "@/lib/auth/redirects";
 import { homePath } from "@/lib/auth/routes";
 

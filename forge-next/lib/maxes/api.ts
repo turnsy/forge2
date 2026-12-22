@@ -2,7 +2,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { NextResponse } from "next/server";
 import schema from "@/schemas/athlete-max-input.schema.json";
 import { insertAthleteMax } from "./mutations";
-import { normalizeWeightUnit } from "./units";
+import { normalizeWeightUnit } from "@forge/core/maxes/units";
 
 type MaxInput = { exerciseId: string; value: number; unit: "kg" | "lb" };
 const validate = new Ajv2020().compile<MaxInput>(schema);

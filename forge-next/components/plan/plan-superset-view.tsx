@@ -1,6 +1,6 @@
 import type { MutableRefObject } from "react";
 import type { AccordionVariant } from "@/components/ui/accordion";
-import type { PlanViewerView } from "@/components/plan/plan-set-table";
+import type { PlanViewerView } from "@forge/core/plans/types";
 import { BlockHeader } from "@/components/plan/block-header";
 import { ExerciseBasisLabel } from "@/components/plan/exercise-basis-label";
 import { ExerciseVideoButton } from "@/components/plan/exercise-video-button";
@@ -21,11 +21,11 @@ import {
   formatCoachSetCells,
   formatReps,
   formatTarget,
-} from "@/lib/plans/display";
-import { getSupersetRounds } from "@/lib/plans/day-blocks";
-import { setFormStateFromActual } from "@/lib/athlete/plan/domain";
-import type { Block, Set } from "@/lib/plans/workout-plan";
-import type { MaxValue } from "@/lib/maxes/compute-weight";
+} from "@forge/core/plans/display";
+import { getSupersetRounds } from "@forge/core/plans/day-blocks";
+import { setFormStateFromActual } from "@forge/core/athlete/plan/domain";
+import type { Block, Set } from "@forge/core/plans/workout-plan";
+import type { MaxValue } from "@forge/core/maxes/compute-weight";
 import { accordionContentCardClass } from "@/lib/theme";
 
 const mutedCellClass = "text-surface-muted";

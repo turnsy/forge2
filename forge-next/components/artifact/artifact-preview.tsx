@@ -3,7 +3,7 @@ import { TurnActivityIndicator } from "@/components/chat/turn-activity-indicator
 import type { ArtifactPreviewModel } from "@/lib/chat/adapters/plan/artifact-preview";
 import { isTurnInProgress, getTurnActivityLabel } from "@/lib/chat/turn-activity";
 import type { ChatStatus, ChatWorkspacePhase } from "@/lib/chat/types";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export function ArtifactPreview({
   artifact,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildForgeClientContext, prepareForgeClientSend } from "@/lib/chat/adapters/plan/forge-client-context";
-import { createEmptyWorkoutPlan } from "@/lib/plans/plan-defaults";
+import { createEmptyWorkoutPlan } from "@forge/core/plans/plan-defaults";
 
 describe("buildForgeClientContext", () => {
   it("keeps normal message context but omits it from input-only responses", () => {

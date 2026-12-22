@@ -6,7 +6,7 @@ import type {
   ChatStatus,
   ChatWorkspacePhase,
 } from "@/lib/chat/types";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export type ForgeEvePointer = SessionState & {
   sessionId: string;

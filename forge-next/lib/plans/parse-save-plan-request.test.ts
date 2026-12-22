@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 import { parseSavePlanRequest } from "@/lib/plans/parse-save-plan-request";
 
 describe("parseSavePlanRequest", () => {

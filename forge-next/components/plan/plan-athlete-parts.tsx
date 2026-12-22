@@ -1,10 +1,10 @@
 import { ExerciseVideoButton } from "@/components/plan/exercise-video-button";
 import { Input } from "@/components/ui";
-import { isSetActualComplete } from "@/lib/athlete/plan/domain";
-import { getSetNotes } from "@/lib/plans/display";
-import { computePrescribedWeight } from "@/lib/maxes/compute-weight";
-import type { MaxValue } from "@/lib/maxes/compute-weight";
-import type { AbsoluteLoad, PercentageLoad, Set } from "@/lib/plans/workout-plan";
+import { isSetActualComplete } from "@forge/core/athlete/plan/domain";
+import { getSetNotes } from "@forge/core/plans/display";
+import { computePrescribedWeight } from "@forge/core/maxes/compute-weight";
+import type { MaxValue } from "@forge/core/maxes/compute-weight";
+import type { AbsoluteLoad, PercentageLoad, Set } from "@forge/core/plans/workout-plan";
 import {
   accordionClass,
   accordionNestedClass,

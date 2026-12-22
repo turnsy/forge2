@@ -1,11 +1,11 @@
-import { flattenDayExercises, isSupersetBlock } from "@/lib/plans/day-blocks";
+import { flattenDayExercises, isSupersetBlock } from "@forge/core/plans/day-blocks";
 import {
   formatExerciseSetsSummary,
   getDayTitle,
   getWeekTitle,
-} from "@/lib/plans/display";
-import type { Exercise, WorkoutPlan } from "@/lib/plans/workout-plan";
-import { getPlanStats } from "@/lib/plans/stats";
+} from "@forge/core/plans/display";
+import type { Exercise, WorkoutPlan } from "@forge/core/plans/workout-plan";
+import { getPlanStats } from "@forge/core/plans/stats";
 
 export type SummarizePlanOptions = {
   /** 0-based week index (same as plan.week(n)). */

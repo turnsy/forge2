@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { withEve } from "eve/next";
 
 const nextConfig: NextConfig = {
+  transpilePackages: ["@forge/core"],
   serverExternalPackages: ["pdf-parse", "@napi-rs/canvas"],
 };
 

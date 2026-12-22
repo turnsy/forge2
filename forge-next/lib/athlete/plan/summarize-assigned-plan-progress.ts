@@ -7,18 +7,18 @@ import {
   listFullySkippedDays,
   listResolvedDaysWithSkippedSets,
   type PlanDayLocation,
-} from "@/lib/athlete/plan/domain";
-import type { AssignedPlan } from "@/lib/athlete/plan/assigned-plan-data";
-import { formatDate } from "@/lib/format/date";
-import { flattenDayExercises, isSupersetBlock } from "@/lib/plans/day-blocks";
+} from "@forge/core/athlete/plan/domain";
+import type { AssignedPlan } from "@forge/core/athlete/plan/types";
+import { formatDate } from "@forge/core/format/date";
+import { flattenDayExercises, isSupersetBlock } from "@forge/core/plans/day-blocks";
 import {
   formatReps,
   formatTarget,
   formatTargetInstruction,
   getDayTitle,
   getWeekTitle,
-} from "@/lib/plans/display";
-import type { Day, Set, WorkoutPlan } from "@/lib/plans/workout-plan";
+} from "@forge/core/plans/display";
+import type { Day, Set, WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export type SummarizeAssignedPlanProgressOptions = {
   athleteName: string;

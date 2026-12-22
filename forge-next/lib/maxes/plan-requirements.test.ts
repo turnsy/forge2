@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 import { percentageMaxRequirements } from "./plan-requirements";
 it("checks only percentages, deduplicating their explicit basis exercise", () => {
   const plan = structuredClone(minimalWorkoutPlan);

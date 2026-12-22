@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Message } from "@/components/ui";
 import { cancelCoachLinkRequestAction } from "@/lib/links/actions";
-import type { AthleteCoachLink } from "@/lib/links/types";
+import type { AthleteCoachLink } from "@forge/core/links/types";
 
 export function AthleteLinkPendingView({ link }: { link: AthleteCoachLink }) {
   const router = useRouter();

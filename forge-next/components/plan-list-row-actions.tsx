@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PlanAssignAthletesModal } from "@/components/plan-assign-athletes-modal";
 import { PlanDeleteModal } from "@/components/plan-delete-modal";
 import { ActionGroup, Button } from "@/components/ui";
-import type { CoachPlanListItem } from "@/lib/plans/types";
+import type { CoachPlanListItem } from "@forge/core/plans/types";
 
 export function PlanListRowActions({ plan }: { plan: CoachPlanListItem }) {
   const [assignOpen, setAssignOpen] = useState(false);

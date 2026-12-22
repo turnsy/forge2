@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { UserRole } from "@/lib/auth/types";
+import type { UserRole } from "@forge/core/auth/types";
 import { roleLabel, roleLinkClass } from "@/lib/theme";
 
 function ChevronDownIcon({ className }: { className?: string }) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rankAthleteMaxSummaries } from "@/lib/maxes/search-athlete-maxes";
-import type { ExerciseMaxSummary } from "@/lib/maxes/group-by-exercise";
+import type { ExerciseMaxSummary } from "@forge/core/maxes/group-by-exercise";
 
 const summaries: ExerciseMaxSummary[] = [
   {

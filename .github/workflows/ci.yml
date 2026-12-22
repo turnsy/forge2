@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: forge-next/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -52,8 +52,14 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Type check
+        run: pnpm typecheck
+
       - name: Unit tests
         run: pnpm test
+
+      - name: Shared core type check and tests
+        run: pnpm --filter @forge/core typecheck && pnpm --filter @forge/core test
 
       - name: forge_plan Python tests
         run: pnpm test:forge-plan
@@ -87,7 +93,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: forge-next/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

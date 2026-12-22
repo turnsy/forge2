@@ -1,5 +1,5 @@
-import type { CoachAthleteListItem } from "@/lib/athletes/types";
-import type { CoachPlanListItem } from "@/lib/plans/types";
+import type { CoachAthleteListItem } from "@forge/core/athletes/types";
+import type { CoachPlanListItem } from "@forge/core/plans/types";
 import type { PromptMentionItem } from "@/lib/prompts/mentions/types";
 
 export function mapAthleteToMentionItem(

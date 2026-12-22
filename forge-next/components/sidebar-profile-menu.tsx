@@ -5,9 +5,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ChevronUpIcon } from "@/components/icons/chevron-up-icon";
 import { GearIcon } from "@/components/icons/gear-icon";
 import { LogOutIcon } from "@/components/icons/log-out-icon";
-import type { UserRole } from "@/lib/auth/types";
+import type { UserRole } from "@forge/core/auth/types";
 import { settingsPathForRole } from "@/lib/navigation/role-nav";
-import { profileLabels } from "@/lib/navigation/profile-labels";
+import { profileLabels } from "@forge/core/navigation/profile-labels";
 import { roleFocusRingClass, roleMutedBorderClass } from "@/lib/theme/roles";
 
 const menuItemClass =

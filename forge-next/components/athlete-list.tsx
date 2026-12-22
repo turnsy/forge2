@@ -1,8 +1,8 @@
 import { AthleteListRowActions } from "@/components/athlete-list-row-actions";
 import { CompletionProgressRing } from "@/components/completion-progress-ring";
 import { EmptyState, List, ListRow, MetaGroup, MetaItem } from "@/components/ui";
-import { formatDate } from "@/lib/format/date";
-import type { CoachAthleteListItem } from "@/lib/athletes/types";
+import { formatDate } from "@forge/core/format/date";
+import type { CoachAthleteListItem } from "@forge/core/athletes/types";
 
 function shouldShowCompletionBadge(athlete: CoachAthleteListItem): boolean {
   return (

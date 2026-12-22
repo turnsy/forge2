@@ -1,4 +1,4 @@
-import type { AuthProvider } from "@/lib/auth/types";
+import type { AuthProvider } from "@forge/core/auth/types";
 
 const MVP_PROVIDERS: Record<AuthProvider, boolean> = {
   google: true,

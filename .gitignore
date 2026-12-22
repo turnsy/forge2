@@ -2,3 +2,6 @@ supabase/.temp/
 supabase/.branches/
 .pnpm-store/*
 scripts/supabase-types.raw
+
+# dependencies
+node_modules/

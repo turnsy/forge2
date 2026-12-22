@@ -1,4 +1,4 @@
-import type { Block } from "@/lib/plans/workout-plan";
+import type { Block } from "@forge/core/plans/workout-plan";
 
 export function BlockHeader({
   block,

@@ -10,7 +10,7 @@ import { Input, Message } from "@/components/ui";
 import { useInfiniteList } from "@/lib/lists/use-infinite-list";
 import { assignPlanToAthleteAction } from "@/lib/plans/actions";
 import { shouldShowAthleteReassignWarning } from "@/lib/plans/assignment";
-import type { CoachPlanListItem } from "@/lib/plans/types";
+import type { CoachPlanListItem } from "@forge/core/plans/types";
 
 export function AthleteAssignPlanModal({
   athleteId,

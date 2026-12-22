@@ -1,5 +1,5 @@
 import { isUserRole } from "@/lib/auth/redirects";
-import type { UserRole } from "@/lib/auth/types";
+import type { UserRole } from "@forge/core/auth/types";
 
 const SIGNUP_COOKIE_MAX_AGE_SECONDS = 60 * 30;
 

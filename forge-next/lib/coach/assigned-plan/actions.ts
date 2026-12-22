@@ -10,8 +10,8 @@ import {
   ServiceErrorCode,
   serviceError,
   type ServiceResult,
-} from "@/lib/errors/service-error";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+} from "@forge/core/errors/service-error";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export type SaveAssignedPlanActionResult = ServiceResult<Record<never, never>>;
 
