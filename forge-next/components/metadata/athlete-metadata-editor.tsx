@@ -135,7 +135,7 @@ export function AthleteMetadataEditor({
         <>
           <p className="text-sm text-surface-muted">
             {snapshot.missing.length
-              ? `${snapshot.missing.length} required fields missing. You can complete them later.`
+              ? `${snapshot.missing.length} required ${snapshot.missing.length === 1 ? "field" : "fields"} missing. You can complete them later.`
               : "Profile is complete."}
           </p>
           {!snapshot.fields.length ? (

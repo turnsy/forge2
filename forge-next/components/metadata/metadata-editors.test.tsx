@@ -43,7 +43,7 @@ it("saves only changed answers with the definition version and supports clearing
     athleteId: "athlete",
     answers: [{ fieldId: field.id, version: 3, value: null }],
   });
-  expect(screen.getByText(/1 required fields missing/)).toBeInTheDocument();
+  expect(screen.getByText(/1 required field missing/)).toBeInTheDocument();
 });
 it("keeps edits and reports stale-field failures", async () => {
   request.mockResolvedValueOnce({

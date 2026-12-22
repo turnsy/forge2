@@ -129,7 +129,7 @@ export function MetadataRoster({
     <section className="space-y-4">
       {incompleteCount > 0 ? (
         <div role="status" className="rounded border border-glass-border p-3">
-          {incompleteCount} athletes are missing required profile fields.{" "}
+          {incompleteCount} {incompleteCount === 1 ? "athlete is" : "athletes are"} missing required profile fields.{" "}
           <Button
             variant="secondary"
             size="sm"
@@ -294,7 +294,7 @@ export function MetadataRoster({
       ) : (
         <>
           <p className="text-sm text-surface-muted">
-            {total} matching athletes
+            {total} matching {total === 1 ? "athlete" : "athletes"}
           </p>
           {!items.length ? (
             <p>No athletes match these filters.</p>

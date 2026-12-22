@@ -12,7 +12,7 @@ export function AthleteLinkForm() {
   const [values, setValues] = useState<Record<string, Value>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function submit(skip = false) {
+  async function submit() {
     setBusy(true);
     setError("");
     try {
@@ -23,15 +23,13 @@ export function AthleteLinkForm() {
         );
         setFields(data.fields);
       } else {
-        const answers = skip
-          ? []
-          : fields
-              .filter((f) => values[f.id] !== undefined)
-              .map((f) => ({
-                fieldId: f.id,
-                version: f.version,
-                value: validateValue(f, values[f.id]),
-              }));
+        const answers = fields
+          .filter((f) => values[f.id] !== undefined)
+          .map((f) => ({
+            fieldId: f.id,
+            version: f.version,
+            value: validateValue(f, values[f.id]),
+          }));
         await metadataRequest("/api/metadata/invite", { code, answers });
         router.refresh();
       }
@@ -84,26 +82,17 @@ export function AthleteLinkForm() {
         </Button>
       </form>
       {fields !== null ? (
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() => {
-              setFields(null);
-              setValues({});
-              setError("");
-            }}
-          >
-            Back
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() => void submit(true)}
-          >
-            Submit and complete later
-          </Button>
-        </div>
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => {
+            setFields(null);
+            setValues({});
+            setError("");
+          }}
+        >
+          Back
+        </Button>
       ) : null}
     </div>
   );

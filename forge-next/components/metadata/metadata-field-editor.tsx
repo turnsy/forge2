@@ -68,7 +68,7 @@ export function MetadataFieldEditor() {
       setDraft(null);
       setEditing(null);
       setNotice(
-        `Field saved. ${result.missingAthleteCount} athletes are now missing this field.`,
+        `Field saved. ${result.missingAthleteCount} ${result.missingAthleteCount === 1 ? "athlete is" : "athletes are"} now missing this field.`,
       );
       await load();
     } catch (e) {
