@@ -3,7 +3,7 @@ import { ChevronRight, ClipboardList, History, SquarePen } from "lucide-react-na
 import { useRef, useState, type ComponentRef } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { EdgeFade, ForgeMark, ForgeWorking, IconButton, Text, TopBar, usePageFrame } from "@/components/ui";
+import { EdgeFade, ForgeWorking, IconButton, Text, TopBar, usePageFrame, Welcome } from "@/components/ui";
 import { useServices } from "@/lib/services/context";
 import { useMe } from "@/lib/services/session";
 import { makeStyles, useTheme } from "@/theme/theme";
@@ -33,6 +33,7 @@ export function AssistantScreen(navigation: Navigation) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { assistant } = useServices();
+  const { fullName } = useMe();
   const store = useAssistant();
   const { conversation } = store;
   const frame = usePageFrame();
@@ -71,7 +72,7 @@ export function AssistantScreen(navigation: Navigation) {
         {started ? (
           <Messages conversation={conversation} onAnswer={store.answer} {...navigation} />
         ) : (
-          <Welcome />
+          <Welcome title={`Welcome back, ${firstName(fullName)}`} />
         )}
       </ScrollView>
 
@@ -112,22 +113,6 @@ export function AssistantScreen(navigation: Navigation) {
       </View>
       <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} />
     </KeyboardAvoidingView>
-  );
-}
-
-function Welcome() {
-  const styles = useStyles();
-  const { colors } = useTheme();
-  const { fullName } = useMe();
-  return (
-    <>
-      <View style={styles.mark}>
-        <ForgeMark size={44} color={colors.accent} />
-      </View>
-      <Text variant="display" align="center">
-        Welcome back, {firstName(fullName)}
-      </Text>
-    </>
   );
 }
 
@@ -263,7 +248,6 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: space.xl - 4,
   },
   welcome: { flexGrow: 1, justifyContent: "center" },
-  mark: { alignItems: "center", paddingBottom: space.sm },
   user: {
     alignSelf: "flex-end",
     maxWidth: "85%",

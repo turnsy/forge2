@@ -2,7 +2,7 @@ import { errorMessage } from "@forge/core/api/errors";
 import type { UserRole } from "@forge/core/auth/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Button, Message, Screen, SegmentedControl } from "@/components/ui";
+import { Button, Message, SegmentedControl, WelcomeScreen } from "@/components/ui";
 import { useServices } from "@/lib/services/context";
 import { ThemeProvider } from "@/theme/theme";
 import { ROLE_OPTIONS } from "./roles";
@@ -18,7 +18,7 @@ export function ChooseRoleScreen() {
   });
   return (
     <ThemeProvider role={role}>
-      <Screen branded title="How will you use Forge?" subtitle="This can’t be changed later.">
+      <WelcomeScreen title="How will you use Forge?" subtitle="This can’t be changed later.">
         <SegmentedControl label="I am" options={ROLE_OPTIONS} value={role} onChange={setRole} />
         <Message>{choose.error ? errorMessage(choose.error) : null}</Message>
         <Button
@@ -27,7 +27,7 @@ export function ChooseRoleScreen() {
           onPress={() => choose.mutate()}
         />
         <Button label="Sign out" variant="ghost" onPress={() => void auth.signOut()} />
-      </Screen>
+      </WelcomeScreen>
     </ThemeProvider>
   );
 }

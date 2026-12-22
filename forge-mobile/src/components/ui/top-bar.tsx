@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles, useTheme } from "@/theme/theme";
@@ -21,48 +21,46 @@ export function usePageFrame(): PageFrame {
   return useContext(PageFrameContext);
 }
 
-/** Floating glass buttons above a page. Content scrolls beneath them. */
+/** The page title between floating glass buttons. Content scrolls beneath them. */
 export function TopBar({
   leading,
   title,
   actions,
 }: {
   leading?: ReactNode;
-  /** Shown between the buttons. Leave out while the page shows its own title. */
   title?: string | null;
   actions?: ReactNode;
 }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const [actionsWidth, setActionsWidth] = useState(TOUCH_SIZE);
+  // The same room on both sides keeps the title centred on the page, not between the buttons.
+  const titleInset = space.lg + Math.max(actionsWidth, TOUCH_SIZE) + space.sm;
   return (
     <>
-      <EdgeFade edge="top" height={insets.top + (leading || title || actions ? TOP_BAR_HEIGHT : 0)} />
+      <EdgeFade edge="top" height={insets.top + TOP_BAR_HEIGHT + space.md} />
       <View pointerEvents="box-none" style={[styles.bar, { top: insets.top }]}>
-        <View pointerEvents="box-none" style={styles.side}>
-          {leading ? (
-            <Glass interactive style={styles.buttons}>
-              {leading}
-            </Glass>
-          ) : (
-            <View style={styles.spacer} />
-          )}
-        </View>
-        {title ? (
-          <Glass style={styles.title}>
-            <Text variant="label" numberOfLines={1} aria-hidden>
-              {title}
-            </Text>
+        {leading ? (
+          <Glass interactive style={styles.buttons}>
+            {leading}
           </Glass>
         ) : null}
-        <View pointerEvents="box-none" style={[styles.side, styles.end]}>
-          {actions ? (
-            <Glass interactive style={styles.buttons}>
-              {actions}
-            </Glass>
-          ) : (
-            <View style={styles.spacer} />
-          )}
-        </View>
+        {title ? (
+          <View pointerEvents="none" style={[styles.title, { left: titleInset, right: titleInset }]}>
+            <Text variant="heading" align="center" numberOfLines={2} maxFontSizeMultiplier={1.2} style={styles.titleText}>
+              {title}
+            </Text>
+          </View>
+        ) : null}
+        {actions ? (
+          <Glass
+            interactive
+            onLayout={(event) => setActionsWidth(event.nativeEvent.layout.width)}
+            style={[styles.buttons, styles.end]}
+          >
+            {actions}
+          </Glass>
+        ) : null}
       </View>
     </>
   );
@@ -77,7 +75,9 @@ export function EdgeFade({ edge, height }: { edge: "top" | "bottom"; height: num
   return (
     <LinearGradient
       pointerEvents="none"
-      colors={edge === "top" ? [solid, `${solid}d9`, clear] : [clear, `${solid}b3`]}
+      colors={edge === "top" ? [solid, `${solid}f2`, clear] : [clear, `${solid}b3`]}
+      // Stays nearly solid behind the title, which has nothing else to stand on.
+      locations={edge === "top" ? [0, 0.75, 1] : undefined}
       style={[styles.fade, { [edge]: 0, height }]}
     />
   );
@@ -91,22 +91,12 @@ const useStyles = makeStyles(() => ({
     maxWidth: CONTENT_WIDTH + space.sm,
     flexDirection: "row",
     alignItems: "center",
-    gap: space.sm,
     height: TOP_BAR_HEIGHT,
     paddingHorizontal: space.lg,
   },
-  side: { flexGrow: 1, flexShrink: 0, flexDirection: "row" },
-  /** Keeps the title centred when one side is empty. */
-  spacer: { width: TOUCH_SIZE },
-  end: { justifyContent: "flex-end" },
+  end: { marginLeft: "auto" },
   buttons: { flexDirection: "row", borderRadius: radius.full },
-  title: {
-    flexShrink: 1,
-    minWidth: 0,
-    height: TOUCH_SIZE,
-    justifyContent: "center",
-    paddingHorizontal: space.lg,
-    borderRadius: radius.full,
-  },
+  title: { position: "absolute", top: 0, bottom: 0, justifyContent: "center" },
+  titleText: { lineHeight: 21 },
   fade: { position: "absolute", left: 0, right: 0 },
 }));

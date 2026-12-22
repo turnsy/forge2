@@ -5,15 +5,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles, useTheme } from "@/theme/theme";
 import { CONTENT_WIDTH, space, TOP_BAR_HEIGHT } from "@/theme/tokens";
 import { IconButton } from "./icon-button";
-import { ForgeLogo } from "./logo";
 import { Text } from "./text";
 import { EdgeFade, TopBar, usePageFrame } from "./top-bar";
 
 export type ScreenProps = {
   title: string;
   subtitle?: string;
-  /** Leads with the Forge logo, for pages that introduce the app. */
-  branded?: boolean;
   onBack?: () => void;
   /** Buttons at the top right. */
   actions?: ReactNode;
@@ -23,17 +20,16 @@ export type ScreenProps = {
   children: ReactNode;
 };
 
-/** The frame every page uses: a large title that moves into the top bar as you scroll. */
-export function Screen({ title, subtitle, branded, onBack, actions, footer, onRefresh, children }: ScreenProps) {
+/** The frame every page uses: a centred title that stays put while content scrolls beneath it. */
+export function Screen({ title, subtitle, onBack, actions, footer, onRefresh, children }: ScreenProps) {
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const frame = usePageFrame();
-  const [scrolled, setScrolled] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);
   const leading = onBack ? <IconButton icon={ChevronLeft} label="Back" onPress={onBack} /> : frame.leading;
-  const top = insets.top + (leading || actions ? TOP_BAR_HEIGHT : 0);
+  const top = insets.top + TOP_BAR_HEIGHT;
   const bottom = frame.bottom || insets.bottom;
 
   async function refresh() {
@@ -52,11 +48,9 @@ export function Screen({ title, subtitle, branded, onBack, actions, footer, onRe
           style={styles.fill}
           contentContainerStyle={[
             styles.content,
-            { paddingTop: top + space.sm, paddingBottom: (footer ? footerHeight : bottom) + space.xl },
+            { paddingTop: top + space.md, paddingBottom: (footer ? footerHeight : bottom) + space.xl },
           ]}
           keyboardShouldPersistTaps="handled"
-          scrollEventThrottle={32}
-          onScroll={(event) => setScrolled(event.nativeEvent.contentOffset.y > 44)}
           refreshControl={
             onRefresh ? (
               <RefreshControl
@@ -68,18 +62,14 @@ export function Screen({ title, subtitle, branded, onBack, actions, footer, onRe
             ) : undefined
           }
         >
-          <View style={styles.heading}>
-            {branded ? (
-              <View style={styles.logo}>
-                <ForgeLogo height={30} />
-              </View>
-            ) : null}
-            <Text variant="display">{title}</Text>
-            {subtitle ? <Text tone="muted">{subtitle}</Text> : null}
-          </View>
+          {subtitle ? (
+            <Text variant="label" tone="muted" align="center">
+              {subtitle}
+            </Text>
+          ) : null}
           {children}
         </ScrollView>
-        <TopBar leading={leading} title={scrolled ? title : null} actions={actions} />
+        <TopBar leading={leading} title={title} actions={actions} />
         {footer ? (
           <View
             pointerEvents="box-none"
@@ -100,8 +90,6 @@ export function Screen({ title, subtitle, branded, onBack, actions, footer, onRe
 const useStyles = makeStyles((colors) => ({
   fill: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.background },
-  heading: { gap: space.xs },
-  logo: { paddingTop: space.lg, paddingBottom: space.xxl },
   content: {
     flexGrow: 1,
     gap: space.xl,

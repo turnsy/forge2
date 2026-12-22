@@ -26,3 +26,4 @@ export * from "./text-field";
 export * from "./toast";
 export * from "./top-bar";
 export * from "./value-fields";
+export * from "./welcome";

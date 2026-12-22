@@ -44,10 +44,11 @@ Run `pnpm storybook:generate` after changing `.rnstorybook/main.ts`.
 ## Look
 
 - `Glass` is only for controls that float over content: the tab picker, the top
-  buttons and title, and the message box. It is Liquid Glass on iOS 26, blur on
-  older iPhones and the web, and a solid surface on Android.
+  buttons and the message box. It is Liquid Glass on iOS 26, blur on older
+  iPhones and the web, and a solid surface on Android.
+- Page titles are plain centred text between the top buttons.
 - Titles use Sora; everything else uses Geist.
-- The Forge mark stands for the assistant. The full logo introduces the app.
+- The Forge mark stands for the assistant. It also leads the sign-in pages.
 - Main buttons are ink. The role color marks selection and progress.
 
 ## The assistant

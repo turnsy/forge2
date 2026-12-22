@@ -4,7 +4,7 @@ import type { UserRole } from "@forge/core/auth/types";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Card, Message, Screen, SegmentedControl, Text, TextField } from "@/components/ui";
+import { Button, Card, Message, SegmentedControl, Text, TextField, WelcomeScreen } from "@/components/ui";
 import { useServices } from "@/lib/services/context";
 import { ThemeProvider, makeStyles } from "@/theme/theme";
 import { space } from "@/theme/tokens";
@@ -112,11 +112,11 @@ export function SignInScreen() {
   return (
     // The accent previews the side of the app being signed up for.
     <ThemeProvider role={signingUp ? role : "neutral"}>
-      <Screen branded title={signingUp ? "Create your account" : "Welcome to Forge"}>
+      <WelcomeScreen title={signingUp ? "Create your account" : "Welcome to Forge"}>
         <Message tone="success">{notice}</Message>
         {form}
         {auth.demoSignIn ? <DemoAccounts onPick={(picked) => void auth.demoSignIn?.(picked)} /> : null}
-      </Screen>
+      </WelcomeScreen>
     </ThemeProvider>
   );
 }
