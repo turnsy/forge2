@@ -29,6 +29,23 @@ describe("createForgeApi", () => {
     expect(fetch.mock.calls[0][0]).toBe("https://forge.test/api/coach/athletes/a%2Fb/maxes");
   });
 
+  it("asks for an invite's questions, then links with the answers", async () => {
+    const { api, fetch } = setup({ fields: [] });
+    await api.athlete.inviteFields("FORGE-1");
+    await api.athlete.requestLink("FORGE-1", []);
+    const bodies = fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+    // The server links only when answers are present, even if there are none.
+    expect(bodies).toEqual([{ code: "FORGE-1" }, { code: "FORGE-1", answers: [] }]);
+  });
+
+  it("searches the roster with filters", async () => {
+    const { api, fetch } = setup({ items: [] });
+    await api.coach.roster({ q: "ma", incomplete: true });
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe("https://forge.test/api/metadata");
+    expect(JSON.parse(String(init?.body))).toEqual({ op: "search", filters: [], q: "ma", incomplete: true });
+  });
+
   it("surfaces the server's message and status", async () => {
     const { api } = setup({ error: "Forbidden" }, 403);
     await expect(api.me()).rejects.toMatchObject({ message: "Forbidden", status: 403 });

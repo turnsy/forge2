@@ -35,3 +35,13 @@ it("writes and revises plans the server would accept", () => {
   }
   expect(addDeloadWeek(plan).weeks).toHaveLength(5);
 });
+
+it("offers an athlete’s profile, or the fields everyone is asked for", async () => {
+  const assistant = createMockAssistant({ paceMs: 0 });
+  const priya = { kind: "athlete" as const, id: "demo-priya", name: "Priya Nair" };
+  const about = async (input: Partial<AssistantInput>) => (await reply(assistant, input)).at(-1);
+  expect(await about({ text: "Complete the profile for @Priya Nair", mentions: [priya] })).toMatchObject({
+    question: { kind: "profile", athlete: { id: "demo-priya" } },
+  });
+  expect(await about({ text: "Set up profile fields" })).toMatchObject({ question: { kind: "profile", athlete: null } });
+});

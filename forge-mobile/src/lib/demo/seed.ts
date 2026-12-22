@@ -3,6 +3,7 @@ import type { AssignedPlan } from "@forge/core/athlete/plan/types";
 import type { UserRole } from "@forge/core/auth/types";
 import type { LibraryExercise } from "@forge/core/exercises/types";
 import type { AthleteMaxEntry } from "@forge/core/maxes/group-by-exercise";
+import type { Answer, Definition, Field, HistoryEvent } from "@forge/core/metadata/domain";
 import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 import { day, instruction, kg, lift, percent, plan, sets } from "./build-plan";
 
@@ -38,6 +39,10 @@ export type DemoData = {
   plans: DemoPlan[];
   assignments: AssignedPlan[];
   maxes: (AthleteMaxEntry & { athleteId: string })[];
+  profileFields: Field[];
+  profileAnswers: (Answer & { athleteId: string })[];
+  /** Oldest first. */
+  profileEvents: (HistoryEvent & { athleteId: string })[];
 };
 
 export const DEMO_COACH_ID = "demo-coach";
@@ -160,6 +165,55 @@ function trained(
   return completeDayInPlan(next, weekPos, dayPos).plan;
 }
 
+/** Filters only accept UUIDs, as on the server. */
+const fieldId = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+
+export const DEMO_FIELDS = {
+  sport: fieldId(1),
+  birthDate: fieldId(2),
+  weight: fieldId(3),
+  equipment: fieldId(4),
+  injuries: fieldId(5),
+  competing: fieldId(6),
+};
+
+function profileFields(): Field[] {
+  const field = (id: string, position: number, definition: Partial<Definition> & Pick<Definition, "label" | "type">): Field => ({
+    id,
+    coach_id: DEMO_COACH_ID,
+    version: 1,
+    required: false,
+    archived: false,
+    options: [],
+    position,
+    ...definition,
+  });
+  const options = (...labels: string[]) => labels.map((label) => ({ id: label.toLowerCase(), label }));
+  return [
+    field(DEMO_FIELDS.sport, 0, {
+      label: "Main sport",
+      type: "single_select",
+      required: true,
+      options: options("Powerlifting", "Weightlifting", "Football", "Running"),
+    }),
+    field(DEMO_FIELDS.birthDate, 1, { label: "Date of birth", type: "date", required: true, semantic: "birth_date" }),
+    field(DEMO_FIELDS.weight, 2, { label: "Bodyweight", type: "number", unit: "kg", min: 30, max: 250, precision: 1 }),
+    field(DEMO_FIELDS.equipment, 3, {
+      label: "Equipment",
+      description: "Pick everything you can train with.",
+      type: "multi_select",
+      options: options("Barbell", "Dumbbells", "Cables", "Bike"),
+    }),
+    field(DEMO_FIELDS.injuries, 4, {
+      label: "Injuries",
+      description: "Anything your coach should plan around.",
+      type: "text",
+      maxLength: 500,
+    }),
+    field(DEMO_FIELDS.competing, 5, { label: "Competing this year?", type: "boolean" }),
+  ];
+}
+
 export function createDemoData(): DemoData {
   const strength = strengthBlock();
   const hypertrophy = hypertrophyPlan();
@@ -236,7 +290,42 @@ export function createDemoData(): DemoData {
     voided_at: null,
   });
 
+  const fields = profileFields();
+  const answers = (
+    [
+      [DEMO_ATHLETE_ID, DEMO_FIELDS.sport, "powerlifting", 119],
+      [DEMO_ATHLETE_ID, DEMO_FIELDS.birthDate, "1998-04-12", 119],
+      [DEMO_ATHLETE_ID, DEMO_FIELDS.weight, 63.4, 8],
+      [DEMO_ATHLETE_ID, DEMO_FIELDS.equipment, ["barbell", "dumbbells"], 119],
+      [DEMO_ATHLETE_ID, DEMO_FIELDS.competing, true, 30],
+      ["demo-jonas", DEMO_FIELDS.sport, "football", 44],
+      ["demo-jonas", DEMO_FIELDS.birthDate, "2009-09-02", 44],
+      ["demo-jonas", DEMO_FIELDS.weight, 78, 44],
+      ["demo-priya", DEMO_FIELDS.sport, "running", 5],
+      ["demo-theo", DEMO_FIELDS.sport, "weightlifting", 0],
+    ] as const
+  ).map(([athleteId, field_id, value, days]) => ({
+    athleteId,
+    field_id,
+    value: typeof value === "object" ? [...value] : value,
+    updated_at: daysAgo(days),
+    updated_by: athleteId,
+  }));
+
   return {
+    profileFields: fields,
+    profileAnswers: answers,
+    profileEvents: [...answers]
+      .sort((a, b) => a.updated_at.localeCompare(b.updated_at))
+      .map((answer, index) => ({
+        id: index + 1,
+        athleteId: answer.athleteId,
+        field_id: answer.field_id,
+        value: answer.value,
+        definition: fields.find((field) => field.id === answer.field_id),
+        actor_id: answer.athleteId,
+        created_at: answer.updated_at,
+      })),
     users: [
       {
         id: DEMO_COACH_ID,

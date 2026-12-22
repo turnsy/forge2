@@ -7,6 +7,13 @@ export const queryKeys = {
   athletes: (q = "") => ["coach", "athletes", q] as const,
   allAthletes: ["coach", "athletes"] as const,
   athlete: (athleteId: string) => ["coach", "athlete", athleteId] as const,
+  roster: (query: { q: string; filters: readonly unknown[]; incomplete: boolean }) =>
+    ["coach", "athletes", "roster", query] as const,
+  incompleteCount: ["coach", "athletes", "incomplete-count"] as const,
+  profileFields: ["coach", "profile-fields"] as const,
+  profile: (athleteId: string) => ["profile", athleteId] as const,
+  profileHistory: (athleteId: string) => ["profile", athleteId, "history"] as const,
+  allProfiles: ["profile"] as const,
   invites: ["coach", "invites"] as const,
   plans: (q = "") => ["coach", "plans", q] as const,
   allPlans: ["coach", "plans"] as const,

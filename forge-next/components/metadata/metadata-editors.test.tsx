@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { AthleteMetadataEditor } from "./athlete-metadata-editor";
 import { MetadataFieldEditor } from "./metadata-field-editor";
-import type { Field } from "@/lib/metadata/domain";
+import type { Field } from "@forge/core/metadata/domain";
 vi.mock("@/lib/metadata/client", () => ({ metadataRequest: vi.fn() }));
 import { metadataRequest } from "@/lib/metadata/client";
 const request = vi.mocked(metadataRequest);

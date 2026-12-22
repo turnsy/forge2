@@ -27,7 +27,7 @@ const maxes: AssistantQuestion = {
 
 function Card({ question }: { question: AssistantQuestion }) {
   const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
-  return <QuestionCard question={question} answer={answer} disabled={false} onAnswer={setAnswer} />;
+  return <QuestionCard question={question} answer={answer} disabled={false} onAnswer={setAnswer} onOpenProfile={() => {}} />;
 }
 
 const meta = { title: "Assistant/Chat", component: Card, args: { question: single } } satisfies Meta<typeof Card>;
@@ -38,6 +38,16 @@ type Story = StoryObj<typeof meta>;
 export const SingleChoice: Story = {};
 export const MultipleChoice: Story = { args: { question: multiple } };
 export const TrainingMaxes: Story = { args: { question: maxes } };
+export const AthleteProfile: Story = {
+  args: {
+    question: {
+      id: "profile",
+      kind: "profile",
+      prompt: "Add what you know, then continue.",
+      athlete: { id: "demo-priya", name: "Priya Nair" },
+    },
+  },
+};
 export const MessageBox: Story = {
   render: () => (
     <View style={{ gap: 16 }}>

@@ -6,8 +6,9 @@ import type { DaySelection } from "@forge/core/plans/plan-day-navigator";
 import type { Day } from "@forge/core/plans/workout-plan";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
+import { normalizeDecimal } from "@/components/ui/value-entry";
 import { useApi } from "@/lib/services/context";
-import { initialLog, normalizeDecimal, setKey, type LogState, type SetEntry } from "./log-state";
+import { initialLog, setKey, type LogState, type SetEntry } from "./log-state";
 
 export type WorkoutLog = {
   /** What was saved for the day, with anything typed since on top. */

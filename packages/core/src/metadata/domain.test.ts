@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  validateDefinition,
   validateValue,
   convertUnit,
   isMissing,
   formatValue,
+  checkDefinition,
+  collectAnswers,
+  describeRule,
+  missingFields,
   type Definition,
+  type Field,
 } from "./domain";
 const base: Definition = {
   label: "Example",
@@ -15,38 +19,6 @@ const base: Definition = {
   archived: false,
   options: [],
 };
-describe("arbitrary field definitions", () => {
-  it.each([
-    "text",
-    "number",
-    "single_select",
-    "multi_select",
-    "boolean",
-    "date",
-  ] as const)("accepts %s", (type) =>
-    expect(validateDefinition({ ...base, type }).type).toBe(type),
-  );
-  it("rejects invalid configuration and duplicate option IDs", () => {
-    expect(() => validateDefinition({ ...base, label: " " })).toThrow();
-    expect(() =>
-      validateDefinition({ ...base, type: "number", min: 10, max: 1 }),
-    ).toThrow();
-    expect(() =>
-      validateDefinition({ ...base, semantic: "birth_date" }),
-    ).toThrow();
-    expect(() =>
-      validateDefinition({
-        ...base,
-        options: [
-          { id: "a", label: "A" },
-          { id: "a", label: "B" },
-        ],
-      }),
-    ).toThrow();
-    expect(() => validateDefinition({ ...base, precision: 12 })).toThrow();
-    expect(() => validateDefinition({ ...base, unexpected: true })).toThrow();
-  });
-});
 describe("answers", () => {
   it("distinguishes false and zero from unanswered", () => {
     expect(isMissing(false)).toBe(false);
@@ -110,5 +82,58 @@ describe("answers", () => {
     expect(convertUnit(8, "points", "points")).toBe(8);
     expect(() => convertUnit(1, "kg", "cm")).toThrow();
     expect(() => convertUnit(1, "points", "kg")).toThrow();
+  });
+});
+const field = (id: string, extra: Partial<Definition> = {}): Field => ({
+  ...base,
+  id,
+  coach_id: "coach",
+  version: 3,
+  ...extra,
+});
+const answer = (field_id: string, value: Field["type"] | number | null) => ({
+  field_id,
+  value,
+  updated_at: "",
+  updated_by: "",
+});
+describe("profiles", () => {
+  it("counts required fields without a valid answer, but not archived or optional ones", () => {
+    const fields = [
+      field("empty"),
+      field("cleared"),
+      field("invalid", { type: "number", max: 10 }),
+      field("zero", { type: "number" }),
+      field("optional", { required: false }),
+      field("archived", { archived: true }),
+    ];
+    const values = [answer("cleared", null), answer("invalid", 11), answer("zero", 0)];
+    expect(missingFields(fields, values).map((f) => f.id)).toEqual(["empty", "cleared", "invalid"]);
+  });
+  it("collects typed answers with their versions, and explains the ones that aren't valid", () => {
+    const fields = [
+      field("goal"),
+      field("weight", { type: "number", min: 30, max: 250, precision: 1 }),
+      field("untouched"),
+      field("cleared"),
+    ];
+    expect(collectAnswers(fields, { goal: " Run ", weight: 7, cleared: "" })).toEqual({
+      answers: [
+        { fieldId: "goal", version: 3, value: "Run" },
+        { fieldId: "cleared", version: 3, value: null },
+      ],
+      problems: { weight: "Enter a number from 30 to 250 with up to 1 decimal place." },
+    });
+  });
+  it("describes open-ended and whole-number rules", () => {
+    expect(describeRule({ ...base, type: "number" })).toBe("Enter a number.");
+    expect(describeRule({ ...base, type: "number", min: 0, precision: 0 })).toBe(
+      "Enter a whole number of at least 0.",
+    );
+  });
+  it("checks the definition rules a phone can check", () => {
+    expect(checkDefinition(base)).toBe(base);
+    expect(() => checkDefinition({ ...base, type: "number", min: 2, max: 1 })).toThrow("Minimum exceeds maximum");
+    expect(() => checkDefinition({ ...base, options: [{ id: "a", label: " " }] })).toThrow("Option labels");
   });
 });

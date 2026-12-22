@@ -6,10 +6,10 @@ import type { Exercise } from "@forge/core/plans/workout-plan";
 import { Ellipsis } from "lucide-react-native";
 import { View } from "react-native";
 import { IconButton, Text } from "@/components/ui";
+import { normalizeDecimal } from "@/components/ui/value-entry";
 import { makeStyles } from "@/theme/theme";
 import { space, TOUCH_SIZE } from "@/theme/tokens";
 import { formatActual, formatPlanned } from "../plan/format";
-import { normalizeDecimal } from "../workout/log-state";
 import { NumberInput } from "./number-input";
 
 export function SetEditorRow({

@@ -16,7 +16,15 @@ export type MaxesQuestion = {
   prompt: string;
   fields: { id: string; label: string; unit: WeightUnit }[];
 };
-export type AssistantQuestion = ChoiceQuestion | MaxesQuestion;
+/** Sends the coach to edit something that saves on its own, then waits for them to continue. */
+export type ProfileQuestion = {
+  id: string;
+  kind: "profile";
+  prompt: string;
+  /** Whose profile to fill in, or null to set up the profile fields themselves. */
+  athlete: { id: string; name: string } | null;
+};
+export type AssistantQuestion = ChoiceQuestion | MaxesQuestion | ProfileQuestion;
 
 export type AssistantAnswer = {
   questionId: string;

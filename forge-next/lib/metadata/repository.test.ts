@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 vi.mock("@/utils/supabase/data-client", () => ({ createClient: vi.fn() }));
 import { createClient } from "@/utils/supabase/data-client";
 import { setMetadata, getMetadata } from "./repository";
-import type { Definition } from "./domain";
+import type { Definition } from "@forge/core/metadata/domain";
 const id = "30000000-0000-4000-8000-000000000001";
 const definition: Definition = {
   label: "Weight",

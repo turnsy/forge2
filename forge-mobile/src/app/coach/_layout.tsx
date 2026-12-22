@@ -14,6 +14,9 @@ export default function CoachLayout() {
         <Stack.Screen name="plans/new" options={EDITOR} />
         <Stack.Screen name="plans/[planId]/edit" options={EDITOR} />
         <Stack.Screen name="athletes/[athleteId]/edit-plan" options={EDITOR} />
+        <Stack.Screen name="athletes/[athleteId]/profile" options={EDITOR} />
+        <Stack.Screen name="profile-fields/new" options={EDITOR} />
+        <Stack.Screen name="profile-fields/[fieldId]" options={EDITOR} />
       </Stack>
     </AssistantProvider>
   );

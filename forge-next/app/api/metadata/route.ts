@@ -13,8 +13,8 @@ import {
   metadataHistory,
   listMetadataAthletes,
 } from "@/lib/metadata/repository";
-import { validateDefinition } from "@/lib/metadata/domain";
-import { filterSchema } from "@/lib/metadata/filters";
+import { validateDefinition } from "@/lib/metadata/definition";
+import { filterSchema } from "@forge/core/metadata/filters";
 export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams;

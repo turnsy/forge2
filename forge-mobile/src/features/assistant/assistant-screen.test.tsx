@@ -8,7 +8,7 @@ it("asks questions, writes a plan and opens it", async () => {
   const onOpenPlan = jest.fn();
   await renderApp(
     <AssistantProvider>
-      <AssistantScreen onOpenPlan={onOpenPlan} />
+      <AssistantScreen onOpenPlan={onOpenPlan} onOpenProfile={() => {}} />
     </AssistantProvider>,
     DEMO_COACH_ID,
   );

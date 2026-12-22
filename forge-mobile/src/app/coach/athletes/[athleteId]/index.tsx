@@ -9,6 +9,9 @@ export default function Athlete() {
       athleteId={athleteId}
       onBack={() => goBack("/coach/athletes")}
       onEditPlan={() => router.push({ pathname: "/coach/athletes/[athleteId]/edit-plan", params: { athleteId } })}
+      onEditProfile={(name) =>
+        router.push({ pathname: "/coach/athletes/[athleteId]/profile", params: { athleteId, name } })
+      }
       onOpenHistory={(assignmentId) =>
         router.push({ pathname: "/coach/athletes/[athleteId]/history/[assignmentId]", params: { athleteId, assignmentId } })
       }

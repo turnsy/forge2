@@ -22,9 +22,6 @@ export function initialLog(day: Day): LogState {
   );
 }
 
-/** Number pads in many regions type a comma where the plan expects a point. */
-export const normalizeDecimal = (value: string) => value.replace(",", ".");
-
 export function isLogged(set: Set, entry: SetEntry): boolean {
   return buildActualFromInputs(entry.reps, entry.target, set) !== null;
 }

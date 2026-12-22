@@ -1,5 +1,3 @@
-import Ajv from "ajv";
-import schema from "@/schemas/athlete-metadata.schema.json";
 import type { MetadataFieldDefinition } from "./definition.generated";
 export type Definition = MetadataFieldDefinition;
 export type Field = Definition & {
@@ -15,12 +13,44 @@ export type Answer = {
   updated_by: string;
 };
 export type Snapshot = { fields: Field[]; values: Answer[]; missing: Field[] };
-const validate = new Ajv().compile<Definition>(schema);
-export function validateDefinition(input: unknown): Definition {
-  if (!validate(input))
-    throw new Error(
-      "Invalid field definition: " + new Ajv().errorsText(validate.errors),
-    );
+export type AnswerInput = {
+  fieldId: string;
+  version: number;
+  value: Value;
+  unit?: string;
+};
+export type HistoryEvent = {
+  id: number;
+  field_id: string;
+  value: Value;
+  /** The field as it was when the answer changed. */
+  definition?: Definition;
+  actor_id: string;
+  created_at: string;
+  actor?: { full_name: string | null; role: string } | null;
+};
+export type ProfileHistory = { events: HistoryEvent[]; fields: Field[] };
+/** The server sends history this many events at a time. */
+export const HISTORY_PAGE_SIZE = 50;
+export type MetadataAthlete = {
+  id: string;
+  relationship_id: string;
+  name: string;
+  status: "active" | "pending";
+  linked_at: string | null;
+  requested_at: string;
+  missing: string[];
+  metadata: Answer[] | null;
+  email?: string;
+  completionPercent?: number | null;
+  currentPlanId: string | null;
+  currentPlanName: string | null;
+};
+/**
+ * The rules the JSON schema can't express. The server also checks the schema,
+ * with Ajv, which React Native can't run.
+ */
+export function checkDefinition(input: Definition): Definition {
   if (
     !input.label.trim() ||
     new Set(input.options.map((o) => o.id)).size !== input.options.length
@@ -121,4 +151,73 @@ export function formatValue(field: Definition, value: Value) {
       .map((id) => field.options.find((o) => o.id === id)?.label ?? id)
       .join(", ");
   return `${value}${field.type === "number" && field.unit ? ` ${field.unit}` : ""}`;
+}
+/** What a valid answer looks like, for when one isn't. */
+export function describeRule(field: Definition): string {
+  switch (field.type) {
+    case "text":
+      return `Use up to ${field.maxLength ?? 10000} characters.`;
+    case "number": {
+      const { min, max, precision } = field;
+      const range =
+        min !== undefined && max !== undefined
+          ? ` from ${min} to ${max}`
+          : min !== undefined
+            ? ` of at least ${min}`
+            : max !== undefined
+              ? ` up to ${max}`
+              : "";
+      if (precision === 0) return `Enter a whole number${range}.`;
+      const places =
+        precision === undefined
+          ? ""
+          : ` with up to ${precision} decimal ${precision === 1 ? "place" : "places"}`;
+      return `Enter a number${range}${places}.`;
+    }
+    case "date":
+      return field.semantic === "birth_date"
+        ? "Enter a past date, such as 2004-03-18."
+        : "Enter a date, such as 2026-03-18.";
+    case "boolean":
+      return "Choose yes or no.";
+    default:
+      return "Choose from the current options.";
+  }
+}
+/** Active required fields without a valid answer. */
+export function missingFields(fields: Field[], values: Answer[]): Field[] {
+  return fields.filter((field) => {
+    if (!field.required || field.archived) return false;
+    const value = values.find((v) => v.field_id === field.id)?.value;
+    if (value === undefined || isMissing(value)) return true;
+    try {
+      validateValue(field, value);
+      return false;
+    } catch {
+      return true;
+    }
+  });
+}
+export type DraftValues = Record<string, Value | undefined>;
+/** Turns what was typed into answers to save, with a message for each field that isn't valid. */
+export function collectAnswers(
+  fields: Field[],
+  values: DraftValues,
+): { answers: AnswerInput[]; problems: Record<string, string> } {
+  const answers: AnswerInput[] = [];
+  const problems: Record<string, string> = {};
+  for (const field of fields) {
+    const value = values[field.id];
+    if (value === undefined) continue;
+    try {
+      answers.push({
+        fieldId: field.id,
+        version: field.version,
+        value: validateValue(field, value),
+      });
+    } catch {
+      problems[field.id] = describeRule(field);
+    }
+  }
+  return { answers, problems };
 }

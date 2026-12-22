@@ -1,11 +1,12 @@
 import type { WeightUnit } from "@forge/core/maxes/units";
+import { ListChecks, UserPen } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, ListGroup, ListRow, Text, TextField } from "@/components/ui";
+import { normalizeDecimal } from "@/components/ui/value-entry";
 import { makeStyles } from "@/theme/theme";
 import { space } from "@/theme/tokens";
-import { normalizeDecimal } from "../workout/log-state";
-import type { AssistantAnswer, AssistantQuestion, ChoiceQuestion, MaxesQuestion } from "./types";
+import type { AssistantAnswer, AssistantQuestion, ChoiceQuestion, MaxesQuestion, ProfileQuestion } from "./types";
 
 /** A question from the assistant, then a record of what was answered. */
 export function QuestionCard({
@@ -13,11 +14,13 @@ export function QuestionCard({
   answer,
   disabled,
   onAnswer,
+  onOpenProfile,
 }: {
   question: AssistantQuestion;
   answer: AssistantAnswer | null;
   disabled: boolean;
   onAnswer: (answer: AssistantAnswer) => void;
+  onOpenProfile: (athlete: ProfileQuestion["athlete"]) => void;
 }) {
   const styles = useStyles();
   if (answer) {
@@ -37,6 +40,24 @@ export function QuestionCard({
       <Text variant="heading">{question.prompt}</Text>
       {question.kind === "maxes" ? (
         <MaxFields question={question} disabled={disabled} onRespond={respond} />
+      ) : question.kind === "profile" ? (
+        <>
+          <ListGroup>
+            <ListRow
+              title={question.athlete ? `${question.athlete.name}’s profile` : "Profile fields"}
+              icon={question.athlete ? UserPen : ListChecks}
+              disabled={disabled}
+              onPress={() => onOpenProfile(question.athlete)}
+            />
+          </ListGroup>
+          <Actions
+            ready
+            confirmLabel="Continue"
+            disabled={disabled}
+            onConfirm={() => respond({})}
+            onSkip={() => respond({ skipped: true })}
+          />
+        </>
       ) : (
         <Choices question={question} disabled={disabled} onRespond={respond} />
       )}
@@ -45,6 +66,7 @@ export function QuestionCard({
 }
 
 export function describeAnswer(question: AssistantQuestion, answer: AssistantAnswer): string {
+  if (question.kind === "profile") return answer.skipped ? "Skipped" : "Done";
   const given =
     question.kind === "maxes"
       ? answer.maxes.map((max) => {
@@ -127,11 +149,13 @@ function MaxFields({ question, disabled, onRespond }: { question: MaxesQuestion;
 
 function Actions({
   ready,
+  confirmLabel = "Confirm",
   disabled,
   onConfirm,
   onSkip,
 }: {
   ready: boolean;
+  confirmLabel?: string;
   disabled: boolean;
   onConfirm: () => void;
   onSkip: () => void;
@@ -140,7 +164,7 @@ function Actions({
   return (
     <View style={styles.actions}>
       <Button label="Skip" variant="secondary" size="sm" style={styles.action} disabled={disabled} onPress={onSkip} />
-      <Button label="Confirm" size="sm" style={styles.action} disabled={disabled || !ready} onPress={onConfirm} />
+      <Button label={confirmLabel} size="sm" style={styles.action} disabled={disabled || !ready} onPress={onConfirm} />
     </View>
   );
 }

@@ -1,17 +1,18 @@
 import type { AthleteCoachLink } from "@forge/core/links/types";
 import { errorMessage } from "@forge/core/api/errors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogOut, Unlink } from "lucide-react-native";
+import { ListChecks, LogOut, Unlink } from "lucide-react-native";
 import { useState } from "react";
 import { ConfirmSheet, ListGroup, ListRow, Message, Screen, useToast } from "@/components/ui";
 import { queryKeys } from "@/lib/query-keys";
 import { useApi, useServices } from "@/lib/services/context";
 import { useMe } from "@/lib/services/session";
+import { ProfileRow } from "../profile/profile-row";
 import { EditFieldSheet } from "./edit-field-sheet";
 import { InviteCode } from "./invite-code";
 
-/** Shared by both roles: only the coaching link differs. */
-export function SettingsScreen({ onBack }: { onBack: () => void }) {
+/** Shared by both roles. Coaches define profile fields where athletes answer them. */
+export function SettingsScreen({ onBack, onOpenProfile }: { onBack: () => void; onOpenProfile: () => void }) {
   const { api, auth } = useServices();
   const me = useMe();
   const queryClient = useQueryClient();
@@ -36,7 +37,16 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         <ListRow title="Name" value={me.fullName ?? "Add your name"} onPress={() => setEditing("name")} />
         <ListRow title="Email" value={me.email ?? ""} onPress={() => setEditing("email")} />
       </ListGroup>
-      {me.role === "coach" ? <InviteCode /> : <CoachLinkSettings />}
+      {me.role === "coach" ? (
+        <>
+          <ListGroup title="Athletes">
+            <ListRow title="Profile fields" subtitle="What you ask every athlete" icon={ListChecks} onPress={onOpenProfile} />
+          </ListGroup>
+          <InviteCode />
+        </>
+      ) : (
+        <CoachLinkSettings onOpenProfile={onOpenProfile} />
+      )}
       <ListGroup>
         <ListRow
           title="Sign out"
@@ -69,11 +79,17 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-function CoachLinkSettings() {
+function CoachLinkSettings({ onOpenProfile }: { onOpenProfile: () => void }) {
   const api = useApi();
   const home = useQuery({ queryKey: queryKeys.athleteHome, queryFn: api.athlete.home });
   const link = home.data?.link;
-  return link?.status === "active" ? <LinkedCoach link={link} /> : null;
+  if (!link) return null;
+  return (
+    <>
+      <ProfileRow onPress={onOpenProfile} />
+      {link.status === "active" ? <LinkedCoach link={link} /> : null}
+    </>
+  );
 }
 
 function LinkedCoach({ link }: { link: AthleteCoachLink }) {
@@ -84,6 +100,7 @@ function LinkedCoach({ link }: { link: AthleteCoachLink }) {
     mutationFn: () => api.updateLink(link.relationshipId, "unlink"),
     onSuccess: async () => {
       setConfirming(false);
+      queryClient.removeQueries({ queryKey: queryKeys.allProfiles });
       await queryClient.invalidateQueries({ queryKey: ["athlete"] });
     },
   });

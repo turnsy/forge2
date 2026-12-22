@@ -4,9 +4,9 @@ import { createPlanSnapshot, hasUnsavedPlanChanges } from "@forge/core/plans/sna
 import type { DaySelection } from "@forge/core/plans/plan-day-navigator";
 import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useEffectEvent, useState } from "react";
-import { BackHandler, Platform } from "react-native";
-import { Button, ConfirmSheet, Message, Screen, TextField } from "@/components/ui";
+import { useState } from "react";
+import { Button, Message, Screen, TextField } from "@/components/ui";
+import { useDiscardGuard } from "@/components/use-discard-guard";
 import { PlanEditor } from "./plan-editor";
 
 /** Full-screen editing with an explicit save and a guard against losing changes. */
@@ -31,7 +31,6 @@ export function PlanEditorScreen({
 }) {
   const [plan, setPlan] = useState(() => ensureExerciseIds(initialPlan));
   const [savedSnapshot] = useState(() => createPlanSnapshot(plan, plan.name));
-  const [discarding, setDiscarding] = useState(false);
   const save = useMutation({ mutationFn: onSave, onSuccess: onClose });
 
   const dirty = hasUnsavedPlanChanges({ plan, title: plan.name }, savedSnapshot);
@@ -41,26 +40,17 @@ export function PlanEditorScreen({
       ? "Choose an exercise for every entry before saving."
       : null;
 
-  function leave() {
-    if (save.isPending) return;
-    if (dirty) setDiscarding(true);
-    else onClose();
-  }
-
-  const onHardwareBack = useEffectEvent(() => {
-    leave();
-    return true;
+  const guard = useDiscardGuard({
+    dirty,
+    busy: save.isPending,
+    description: "Your edits to this plan haven’t been saved.",
+    onLeave: onClose,
   });
-  useEffect(() => {
-    if (Platform.OS !== "android") return;
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => onHardwareBack());
-    return () => subscription.remove();
-  }, []);
 
   return (
     <Screen
       title={title}
-      onBack={leave}
+      onBack={guard.leave}
       footer={
         <>
           <Message>{save.error ? errorMessage(save.error, "Failed to save plan") : null}</Message>
@@ -78,15 +68,7 @@ export function PlanEditorScreen({
         <TextField label="Plan name" value={plan.name} onChangeText={(name) => setPlan({ ...plan, name })} />
       ) : null}
       <PlanEditor plan={plan} initialSelection={initialSelection} onChange={setPlan} />
-      <ConfirmSheet
-        destructive
-        open={discarding}
-        title="Discard changes?"
-        description="Your edits to this plan haven’t been saved."
-        confirmLabel="Discard changes"
-        onConfirm={onClose}
-        onClose={() => setDiscarding(false)}
-      />
+      {guard.confirmation}
     </Screen>
   );
 }

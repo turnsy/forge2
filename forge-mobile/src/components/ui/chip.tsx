@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react-native";
+import { ChevronDown, type LucideIcon } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { makeStyles, useTheme } from "@/theme/theme";
@@ -53,12 +53,49 @@ export function MenuChip({ label, onPress }: { label: string; onPress: () => voi
   );
 }
 
-export function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+/** Does something rather than choosing something, such as adding or removing a filter. */
+export function ActionChip({
+  label,
+  icon: Icon,
+  accessibilityLabel = label,
+  onPress,
+}: {
+  label: string;
+  icon: LucideIcon;
+  accessibilityLabel?: string;
+  onPress: () => void;
+}) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      role="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [styles.chip, styles.menu, pressed && styles.pressed]}
+    >
+      <Text variant="label" numberOfLines={1} style={styles.label}>
+        {label}
+      </Text>
+      <Icon size={16} color={colors.muted} />
+    </Pressable>
+  );
+}
+
+export function ChipRow({
+  label,
+  role = "tablist",
+  children,
+}: {
+  label: string;
+  role?: "tablist" | "toolbar";
+  children: ReactNode;
+}) {
   const styles = useStyles();
   return (
     <ScrollView
       horizontal
-      role="tablist"
+      role={role}
       accessibilityLabel={label}
       showsHorizontalScrollIndicator={false}
       style={styles.scroller}

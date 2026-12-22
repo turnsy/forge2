@@ -3,7 +3,7 @@ import type { ExerciseSearchOption } from "@forge/core/exercises/types";
 import { WEIGHT_UNITS, normalizeWeightUnit, type WeightUnit } from "@forge/core/maxes/units";
 import { useState } from "react";
 import { Button, Message, SegmentedControl, Sheet, TextField } from "@/components/ui";
-import { normalizeDecimal } from "../workout/log-state";
+import { normalizeDecimal } from "@/components/ui/value-entry";
 import { ExercisePicker } from "../exercises/exercise-picker";
 import { useSaveMax } from "./use-maxes";
 

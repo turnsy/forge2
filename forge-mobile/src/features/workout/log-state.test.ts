@@ -1,11 +1,11 @@
 import { makeBlock, makeDay, makeExercise, makeSet } from "@forge/core/testing/plan-fixtures";
 import type { Exercise } from "@forge/core/plans/workout-plan";
+import { normalizeDecimal } from "@/components/ui/value-entry";
 import {
   countLogged,
   hasUnfilledSets,
   initialLog,
   isLogged,
-  normalizeDecimal,
   prescribedEntry,
   setKey,
 } from "./log-state";

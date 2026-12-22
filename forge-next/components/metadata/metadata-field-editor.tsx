@@ -1,11 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Button, Input, Select, Message } from "@/components/ui";
-import {
-  validateDefinition,
-  type Definition,
-  type Field,
-} from "@/lib/metadata/domain";
+import type { Definition, Field } from "@forge/core/metadata/domain";
+import { validateDefinition } from "@/lib/metadata/definition";
 import { metadataRequest } from "@/lib/metadata/client";
 const empty: Definition = {
   label: "",

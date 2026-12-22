@@ -27,7 +27,7 @@ import { Milestone } from "./milestone";
 import { useWorkoutLog } from "./use-workout-log";
 import { WorkoutDay } from "./workout-day";
 
-export function TodayScreen() {
+export function TodayScreen({ onOpenProfile }: { onOpenProfile: () => void }) {
   const api = useApi();
   const me = useMe();
   const home = useQuery({ queryKey: queryKeys.athleteHome, queryFn: api.athlete.home });
@@ -36,14 +36,12 @@ export function TodayScreen() {
   if (milestone) return <Milestone milestone={milestone} onContinue={() => setMilestone(null)} />;
 
   const title = home.data?.assignment?.plan.name ?? `Hi, ${firstName(me.fullName)}`;
-  const needsLink = home.data !== undefined && home.data.link === null;
   return (
     <Screen
       title={title}
-      subtitle={needsLink ? "Enter your coach’s invite code to get started." : undefined}
       onRefresh={() => home.refetch()}
     >
-      <QueryView query={home}>{(data) => <Today home={data} onMilestone={setMilestone} />}</QueryView>
+      <QueryView query={home}>{(data) => <Today home={data} onMilestone={setMilestone} onOpenProfile={onOpenProfile} />}</QueryView>
     </Screen>
   );
 }
@@ -51,12 +49,14 @@ export function TodayScreen() {
 function Today({
   home,
   onMilestone,
+  onOpenProfile,
 }: {
   home: AthleteHome;
+  onOpenProfile: () => void;
   onMilestone: (milestone: AthletePlanMilestone) => void;
 }) {
   if (!home.link) return <LinkCoachForm />;
-  if (home.link.status === "pending") return <LinkPending link={home.link} />;
+  if (home.link.status === "pending") return <LinkPending link={home.link} onOpenProfile={onOpenProfile} />;
   if (!home.assignment) {
     return (
       <EmptyState

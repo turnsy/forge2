@@ -13,6 +13,15 @@ import type {
   PendingInvite,
 } from "../links/types";
 import type { PaginatedResult } from "../lists/types";
+import type {
+  AnswerInput,
+  Definition,
+  Field,
+  MetadataAthlete,
+  ProfileHistory,
+  Snapshot,
+} from "../metadata/domain";
+import type { MetadataFilter } from "../metadata/filters";
 import type { MaxValue } from "../maxes/compute-weight";
 import type { AthleteMaxEntry } from "../maxes/group-by-exercise";
 import type { WeightUnit } from "../maxes/units";
@@ -72,6 +81,19 @@ export type SavePlanInput = { plan: WorkoutPlan; title: string };
 
 export type ListParams = { q?: string; page?: number; limit?: number };
 
+/** A new profile field, or a change to the version of one the coach last saw. */
+export type SaveProfileFieldInput = {
+  definition: Definition;
+  id?: string;
+  version?: number;
+};
+
+export type RosterParams = ListParams & {
+  filters?: MetadataFilter[];
+  /** Only athletes missing a required profile answer. */
+  incomplete?: boolean;
+};
+
 export type LinkAction = "accept" | "reject" | "cancel" | "unlink";
 
 /**
@@ -85,10 +107,18 @@ export type ForgeApi = {
   updateLink(relationshipId: string, action: LinkAction): Promise<void>;
   exerciseVideos(ids: string[]): Promise<Record<string, string | null>>;
 
+  /** Answers to the coach's profile fields. Athletes can only read and change their own. */
+  profile(athleteId: string): Promise<Snapshot>;
+  saveProfile(athleteId: string, answers: AnswerInput[]): Promise<Snapshot>;
+  /** Newest first. Pass the last event's id as `before` for the next page. */
+  profileHistory(athleteId: string, before?: number): Promise<ProfileHistory>;
+
   athlete: {
     home(): Promise<AthleteHome>;
     history(): Promise<AssignedPlan[]>;
-    requestLink(inviteCode: string): Promise<void>;
+    /** The profile fields a coach asks about, before linking to them. */
+    inviteFields(inviteCode: string): Promise<Field[]>;
+    requestLink(inviteCode: string, answers: AnswerInput[]): Promise<void>;
     saveSet(assignmentId: string, input: SaveSetInput): Promise<void>;
     completeDay(
       assignmentId: string,
@@ -102,8 +132,15 @@ export type ForgeApi = {
 
   coach: {
     athletes(params?: ListParams): Promise<PaginatedResult<CoachAthleteListItem>>;
+    /** Active athletes with their profile completion, filtered by their answers. */
+    roster(params?: RosterParams): Promise<PaginatedResult<MetadataAthlete>>;
     athlete(athleteId: string): Promise<CoachAthleteDetail>;
     invites(): Promise<PendingInvite[]>;
+    /** Includes archived fields. */
+    profileFields(): Promise<Field[]>;
+    saveProfileField(
+      input: SaveProfileFieldInput,
+    ): Promise<{ field: Field; missingAthleteCount: number }>;
     athleteMaxes(athleteId: string): Promise<AthleteMaxEntry[]>;
     saveAthleteMax(athleteId: string, input: SaveMaxInput): Promise<void>;
     saveAssignment(assignmentId: string, plan: WorkoutPlan): Promise<void>;

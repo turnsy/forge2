@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { SearchField } from "./search-field";
 import { TextField } from "./text-field";
+import { DateField, NumberField } from "./value-fields";
 
 const meta = {
   title: "Primitives/Fields",
@@ -31,3 +32,16 @@ function Search() {
 }
 
 export const Searching: Story = { render: () => <Search /> };
+
+function Values() {
+  const [weight, setWeight] = useState<number | null>(63.4);
+  const [date, setDate] = useState<string | null>("1998-04");
+  return (
+    <View style={{ gap: 16 }}>
+      <NumberField label="Bodyweight (kg)" value={weight} onChange={setWeight} />
+      <DateField label="Date of birth" value={date} onChange={setDate} />
+    </View>
+  );
+}
+
+export const NumbersAndDates: Story = { render: () => <Values /> };

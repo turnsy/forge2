@@ -4,9 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Input, Select, Message } from "@/components/ui";
 import { MetadataInputs } from "./metadata-inputs";
 import { metadataRequest } from "@/lib/metadata/client";
-import type { Field, Value } from "@/lib/metadata/domain";
-import type { MetadataFilter } from "@/lib/metadata/filters";
-import type { MetadataAthlete } from "@/lib/metadata/repository";
+import type { Field, MetadataAthlete, Value } from "@forge/core/metadata/domain";
+import { filterOperations, type MetadataFilter } from "@forge/core/metadata/filters";
 export function MetadataRoster({
   initialQuery = "",
   initialPage = 1,
@@ -74,29 +73,7 @@ export function MetadataRoster({
     return () => clearTimeout(timer);
   }, [load]);
   const field = fields.find((f) => f.id === fieldId);
-  const ops = field
-    ? [
-        "missing",
-        "answered",
-        ...(field.type === "text"
-          ? ["eq", "contains"]
-          : field.type === "number"
-            ? ["eq", "gte", "lte", "between"]
-            : field.type === "date"
-              ? [
-                  "eq",
-                  "gte",
-                  "lte",
-                  "between",
-                  ...(field.semantic ? ["age_between"] : []),
-                ]
-              : field.type === "multi_select"
-                ? ["any", "all"]
-                : field.type === "single_select"
-                  ? ["eq", "any"]
-                  : ["eq"]),
-      ]
-    : [];
+  const ops = field ? ["missing", "answered", ...filterOperations(field)] : [];
   function add() {
     setFilters((f) => [
       ...f,

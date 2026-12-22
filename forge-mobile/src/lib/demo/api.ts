@@ -8,9 +8,11 @@ import {
   findNextDayAfter,
 } from "@forge/core/athlete/plan/domain";
 import { exerciseVideoInput } from "@forge/core/exercises/video-url";
+import { normalizeLinkError } from "@forge/core/links/errors";
 import { DEFAULT_LIST_LIMIT, type PaginatedResult } from "@forge/core/lists/types";
 import { groupMaxesByExercise, type AthleteMaxEntry } from "@forge/core/maxes/group-by-exercise";
 import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
+import { createDemoProfiles } from "./profiles";
 import type { DemoData, DemoLink, DemoPlan, DemoUser } from "./seed";
 
 const EXERCISES_PER_PAGE = 20;
@@ -173,6 +175,23 @@ export function createDemoApi({
     ).length,
   });
 
+  /** Anyone with a link, including one still waiting to be accepted, has a profile with that coach. */
+  function profileLink(athleteId: string): DemoLink {
+    const user = me();
+    const link = data.links.find(
+      (item) => item.athleteId === athleteId && (item.coachId === user.id || item.athleteId === user.id),
+    );
+    if (!link) throw new ForgeApiError("Athlete not linked or access denied.", 400);
+    return link;
+  }
+  const profiles = createDemoProfiles({ data, now, actorId: () => me().id });
+  function coachFor(inviteCode: string): DemoUser {
+    const code = inviteCode.trim().toLowerCase();
+    const coach = data.users.find((user) => user.inviteCode?.toLowerCase() === code);
+    if (!coach) throw new ForgeApiError(normalizeLinkError("Invalid invite code"), 400);
+    return coach;
+  }
+
   return {
     me: () =>
       reply(() => {
@@ -213,6 +232,15 @@ export function createDemoApi({
         ),
       ),
 
+    profile: (athleteId) => reply(() => profiles.snapshot(profileLink(athleteId))),
+    saveProfile: (athleteId, answers) =>
+      reply(() => {
+        const link = profileLink(athleteId);
+        profiles.save(link, answers);
+        return profiles.snapshot(link);
+      }),
+    profileHistory: (athleteId, before) => reply(() => profiles.history(profileLink(athleteId), before)),
+
     athlete: {
       home: () =>
         reply(() => {
@@ -242,21 +270,22 @@ export function createDemoApi({
         }),
       history: () =>
         reply(() => data.assignments.filter((item) => item.athleteId === me().id && item.status !== "active")),
-      requestLink: (inviteCode) =>
+      inviteFields: (inviteCode) => reply(() => profiles.fields(coachFor(inviteCode).id)),
+      requestLink: (inviteCode, answers) =>
         reply(() => {
-          const coach = data.users.find(
-            (user) => user.inviteCode && user.inviteCode.toLowerCase() === inviteCode.trim().toLowerCase(),
-          );
-          if (!coach) throw new ForgeApiError("That invite code doesn’t match a coach.", 400);
-          if (myLink()) throw new ForgeApiError("You already have a coach link.", 400);
-          data.links.push({
+          const coach = coachFor(inviteCode);
+          if (myLink()) throw new ForgeApiError(normalizeLinkError("Already linked to a coach"), 400);
+          const link: DemoLink = {
             id: nextId("link"),
             coachId: coach.id,
             athleteId: me().id,
             status: "pending",
             requestedAt: now(),
             linkedAt: null,
-          });
+          };
+          // Invalid answers stop the link too, as they share a transaction on the server.
+          profiles.save(link, answers);
+          data.links.push(link);
         }),
       saveSet: (assignmentId, input) =>
         reply(() => {
@@ -314,6 +343,47 @@ export function createDemoApi({
               };
             });
           return paginate(rows, page, limit);
+        }),
+      roster: ({ q, page, limit, filters = [], incomplete = false } = {}) =>
+        reply(() => {
+          const matching = profiles.filter(me().id, filters);
+          const rows = data.links
+            .filter((link) => link.coachId === me().id && link.status === "active")
+            .flatMap((link) => {
+              const athlete = userById(link.athleteId);
+              const missing = profiles.snapshot(link).missing.map((field) => field.id);
+              if (!athlete || !matches(athlete.fullName, q) || !matching(link)) return [];
+              if (incomplete && missing.length === 0) return [];
+              const current = activeAssignment(athlete.id);
+              return {
+                id: athlete.id,
+                relationship_id: link.id,
+                name: athlete.fullName,
+                status: link.status,
+                linked_at: link.linkedAt,
+                requested_at: link.requestedAt,
+                missing,
+                metadata: null,
+                email: athlete.email,
+                completionPercent: current ? computePlanCompletionPercent(current.plan) : null,
+                currentPlanId: current?.id ?? null,
+                currentPlanName: current?.plan.name ?? null,
+              };
+            })
+            .sort((a, b) => a.name.localeCompare(b.name));
+          return paginate(rows, page, limit);
+        }),
+      profileFields: () => reply(() => profiles.fields(me().id, true)),
+      saveProfileField: (input) =>
+        reply(() => {
+          const field = profiles.saveField(me().id, input);
+          const missingAthleteCount = data.links.filter(
+            (link) =>
+              link.coachId === me().id &&
+              link.status === "active" &&
+              profiles.snapshot(link).missing.some((missing) => missing.id === field.id),
+          ).length;
+          return { field, missingAthleteCount };
         }),
       athlete: (athleteId) =>
         reply(() => {

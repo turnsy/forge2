@@ -14,7 +14,7 @@ import { Composer } from "./composer";
 import { latestPlanEntryId, type Conversation, type Entry } from "./conversation";
 import { HistorySheet } from "./history-sheet";
 import { QuestionCard } from "./question-card";
-import type { AssistantActivity } from "./types";
+import type { AssistantActivity, ProfileQuestion } from "./types";
 
 const ACTIVITY_LABELS: Record<AssistantActivity, string> = {
   parsing: "Reading files",
@@ -23,7 +23,13 @@ const ACTIVITY_LABELS: Record<AssistantActivity, string> = {
   validating: "Checking the plan",
 };
 
-export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
+type Navigation = {
+  onOpenPlan: () => void;
+  /** Null opens the profile fields every athlete is asked for. */
+  onOpenProfile: (athlete: ProfileQuestion["athlete"]) => void;
+};
+
+export function AssistantScreen(navigation: Navigation) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { assistant } = useServices();
@@ -63,7 +69,7 @@ export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
         }}
       >
         {started ? (
-          <Messages conversation={conversation} onAnswer={store.answer} onOpenPlan={onOpenPlan} />
+          <Messages conversation={conversation} onAnswer={store.answer} {...navigation} />
         ) : (
           <Welcome />
         )}
@@ -128,11 +134,10 @@ function Welcome() {
 function Messages({
   conversation,
   onAnswer,
-  onOpenPlan,
-}: {
+  ...navigation
+}: Navigation & {
   conversation: Conversation;
   onAnswer: ReturnType<typeof useAssistant>["answer"];
-  onOpenPlan: () => void;
 }) {
   const { entries, running, activity } = conversation;
   const latestPlanId = latestPlanEntryId(entries);
@@ -146,7 +151,7 @@ function Messages({
           plan={entry.id === latestPlanId ? conversation.plan : null}
           running={running}
           onAnswer={onAnswer}
-          onOpenPlan={onOpenPlan}
+          {...navigation}
         />
       ))}
       {isWaiting ? <Activity label={activity ? ACTIVITY_LABELS[activity] : "Thinking"} /> : null}
@@ -160,13 +165,13 @@ function EntryView({
   running,
   onAnswer,
   onOpenPlan,
-}: {
+  onOpenProfile,
+}: Navigation & {
   entry: Entry;
   /** The current plan, when this entry is the one that shows it. */
   plan: Conversation["plan"];
   running: boolean;
   onAnswer: ReturnType<typeof useAssistant>["answer"];
-  onOpenPlan: () => void;
 }) {
   const styles = useStyles();
   switch (entry.kind) {
@@ -191,7 +196,13 @@ function EntryView({
       );
     case "question":
       return (
-        <QuestionCard question={entry.question} answer={entry.answer} disabled={running} onAnswer={onAnswer} />
+        <QuestionCard
+          question={entry.question}
+          answer={entry.answer}
+          disabled={running}
+          onAnswer={onAnswer}
+          onOpenProfile={onOpenProfile}
+        />
       );
     case "note":
       return (

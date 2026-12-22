@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { ListFilter, X } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
-import { Chip, ChipRow } from "./chip";
+import { ActionChip, Chip, ChipRow } from "./chip";
 import { SegmentedControl } from "./segmented-control";
 
 const OPTIONS = ["Plan", "History", "Maxes", "Profile"].map((label) => ({ value: label, label }));
@@ -36,3 +37,11 @@ export default meta;
 
 export const Segmented: StoryObj<typeof meta> = {};
 export const DayChips: StoryObj<typeof meta> = { render: () => <Chips /> };
+export const Filters: StoryObj<typeof meta> = {
+  render: () => (
+    <ChipRow label="Filters" role="toolbar">
+      <ActionChip label="Filter" icon={ListFilter} onPress={() => {}} />
+      <ActionChip label="Main sport: Football" icon={X} accessibilityLabel="Remove filter" onPress={() => {}} />
+    </ChipRow>
+  ),
+};

@@ -21,6 +21,8 @@ export function PagedList<T>({
   onSearch,
   placeholder,
   empty,
+  filters,
+  filtered = false,
   children,
 }: {
   query: PagedQuery<T>;
@@ -29,16 +31,21 @@ export function PagedList<T>({
   placeholder: string;
   /** Shown when there is nothing at all, rather than nothing matching. */
   empty: ReactNode;
+  /** Controls between the search and the results. */
+  filters?: ReactNode;
+  /** Whether those controls are narrowing the results. */
+  filtered?: boolean;
   children: (item: T) => ReactNode;
 }) {
-  const nothingYet = query.data?.length === 0 && search.trim() === "";
+  const nothingYet = query.data?.length === 0 && search.trim() === "" && !filtered;
   return (
     <>
       {nothingYet ? null : <SearchField value={search} onChange={onSearch} placeholder={placeholder} />}
+      {nothingYet ? null : filters}
       <QueryView
         query={query}
         isEmpty={(items) => items.length === 0}
-        empty={nothingYet ? empty : <EmptyState title="No matches" description="Try a different search." />}
+        empty={nothingYet ? empty : <EmptyState title="No matches" description={filtered ? "Try fewer filters." : "Try a different search."} />}
       >
         {(items) => (
           <>

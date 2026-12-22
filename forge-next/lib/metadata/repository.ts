@@ -1,16 +1,19 @@
 import { createClient } from "@/utils/supabase/data-client";
 import {
-  isMissing,
-  validateDefinition,
+  HISTORY_PAGE_SIZE,
+  missingFields,
   validateValue,
   convertUnit,
   type Field,
   type Definition,
   type Answer,
+  type AnswerInput,
+  type HistoryEvent,
+  type MetadataAthlete,
   type Snapshot,
-  type Value,
-} from "./domain";
-import { validateFilters, type MetadataFilter } from "./filters";
+} from "@forge/core/metadata/domain";
+import { validateFilters, type MetadataFilter } from "@forge/core/metadata/filters";
+import { validateDefinition } from "./definition";
 type FieldRow = {
   id: string;
   coach_id: string;
@@ -64,28 +67,8 @@ export async function getMetadata(
     .eq("athlete_id", athleteId);
   if (error) throw new Error(error.message);
   const values = (data ?? []) as Answer[];
-  return {
-    fields,
-    values,
-    missing: fields.filter((f) => {
-      if (!f.required) return false;
-      const v = values.find((v) => v.field_id === f.id)?.value;
-      if (isMissing(v)) return true;
-      try {
-        validateValue(f, v!);
-        return false;
-      } catch {
-        return true;
-      }
-    }),
-  };
+  return { fields, values, missing: missingFields(fields, values) };
 }
-export type AnswerInput = {
-  fieldId: string;
-  version: number;
-  value: Value;
-  unit?: string;
-};
 export async function setMetadata(
   coachId: string,
   athleteId: string,
@@ -157,20 +140,6 @@ export async function saveField(
       : { total: 0 };
   return { field, missingAthleteCount: impact.total };
 }
-export type MetadataAthlete = {
-  id: string;
-  relationship_id: string;
-  name: string;
-  status: "active" | "pending";
-  linked_at: string | null;
-  requested_at: string;
-  missing: string[];
-  metadata: Answer[] | null;
-  email?: string;
-  completionPercent?: number | null;
-  currentPlanId: string | null;
-  currentPlanName: string | null;
-};
 export async function listMetadataAthletes(
   coachId: string,
   query: {
@@ -227,7 +196,7 @@ export async function metadataHistory(
   coachId: string,
   athleteId: string,
   before?: number,
-) {
+): Promise<HistoryEvent[]> {
   await getMetadata(coachId, athleteId);
   const db = await createClient();
   let query = db
@@ -238,9 +207,9 @@ export async function metadataHistory(
     .eq("coach_id", coachId)
     .eq("athlete_id", athleteId)
     .order("id", { ascending: false })
-    .limit(50);
+    .limit(HISTORY_PAGE_SIZE);
   if (before) query = query.lt("id", before);
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return data ?? [];
+  return (data ?? []) as HistoryEvent[];
 }

@@ -3,15 +3,18 @@ import { errorMessage } from "@forge/core/api/errors";
 import { formatDate } from "@forge/core/format/date";
 import type { PendingInvite } from "@forge/core/links/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MailOpen } from "lucide-react-native";
+import { MailOpen, UserPen } from "lucide-react-native";
 import { View } from "react-native";
 import { Avatar, Button, Card, EmptyState, Message, QueryView, Screen, Text } from "@/components/ui";
 import { queryKeys } from "@/lib/query-keys";
 import { useApi } from "@/lib/services/context";
 import { makeStyles } from "@/theme/theme";
 import { space } from "@/theme/tokens";
+import { useProfile } from "../profile/use-profile";
 
-export function InvitesScreen({ onBack }: { onBack: () => void }) {
+type OpenProfile = (athleteId: string, athleteName: string) => void;
+
+export function InvitesScreen({ onBack, onOpenProfile }: { onBack: () => void; onOpenProfile: OpenProfile }) {
   const api = useApi();
   const invites = useQuery({ queryKey: queryKeys.invites, queryFn: api.coach.invites });
   return (
@@ -27,13 +30,13 @@ export function InvitesScreen({ onBack }: { onBack: () => void }) {
           />
         }
       >
-        {(items) => items.map((invite) => <InviteCard key={invite.relationshipId} invite={invite} />)}
+        {(items) => items.map((invite) => <InviteCard key={invite.relationshipId} invite={invite} onOpenProfile={onOpenProfile} />)}
       </QueryView>
     </Screen>
   );
 }
 
-function InviteCard({ invite }: { invite: PendingInvite }) {
+function InviteCard({ invite, onOpenProfile }: { invite: PendingInvite; onOpenProfile: OpenProfile }) {
   const styles = useStyles();
   const api = useApi();
   const queryClient = useQueryClient();
@@ -57,6 +60,7 @@ function InviteCard({ invite }: { invite: PendingInvite }) {
           </Text>
         </View>
       </View>
+      <InviteProfile athleteId={invite.athleteId} onOpen={() => onOpenProfile(invite.athleteId, invite.athleteName)} />
       <Message>{respond.error ? errorMessage(respond.error) : null}</Message>
       <View style={styles.actions}>
         <Button
@@ -80,6 +84,21 @@ function InviteCard({ invite }: { invite: PendingInvite }) {
         />
       </View>
     </Card>
+  );
+}
+
+/** Answers can be read or filled in before accepting, but never hold it up. */
+function InviteProfile({ athleteId, onOpen }: { athleteId: string; onOpen: () => void }) {
+  const profile = useProfile(athleteId).data;
+  if (!profile || profile.fields.length === 0) return null;
+  return (
+    <Button
+      label={profile.missing.length > 0 ? `Review profile · ${profile.missing.length} missing` : "Review profile"}
+      icon={UserPen}
+      variant="ghost"
+      size="sm"
+      onPress={onOpen}
+    />
   );
 }
 

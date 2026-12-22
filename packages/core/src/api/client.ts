@@ -81,11 +81,18 @@ export function createForgeApi(options: ForgeApiOptions = {}): ForgeApi {
       done(request("POST", `/links/${id(relationshipId)}`, { action })),
     exerciseVideos: (ids) =>
       field("videos", request("POST", "/exercises/videos", { ids })),
+    profile: (athleteId) => request("GET", `/metadata${query({ athleteId })}`),
+    saveProfile: (athleteId, answers) =>
+      request("POST", "/metadata", { op: "values", athleteId, answers }),
+    profileHistory: (athleteId, before) =>
+      request("GET", `/metadata${query({ athleteId, history: "true", before })}`),
 
     athlete: {
       home: () => request("GET", "/athlete/home"),
       history: () => field("plans", request("GET", "/athlete/history")),
-      requestLink: (inviteCode) => done(request("POST", "/links", { inviteCode })),
+      inviteFields: (code) => field("fields", request("POST", "/metadata/invite", { code })),
+      requestLink: (code, answers) =>
+        done(request("POST", "/metadata/invite", { code, answers })),
       saveSet: (assignmentId, input) =>
         done(request("PUT", `/athlete/assignments/${id(assignmentId)}/sets`, input)),
       completeDay: (assignmentId, day) =>
@@ -100,8 +107,12 @@ export function createForgeApi(options: ForgeApiOptions = {}): ForgeApi {
 
     coach: {
       athletes: (params) => request("GET", `/coach/athletes${list(params)}`),
+      roster: ({ filters = [], ...params } = {}) =>
+        request("POST", "/metadata", { op: "search", filters, ...params }),
       athlete: (athleteId) => request("GET", `/coach/athletes/${id(athleteId)}`),
       invites: () => field("invites", request("GET", "/coach/invites")),
+      profileFields: () => field("fields", request("GET", "/metadata")),
+      saveProfileField: (input) => request("POST", "/metadata", { op: "field", ...input }),
       athleteMaxes: (athleteId) =>
         field("maxes", request("GET", `/coach/athletes/${id(athleteId)}/maxes`)),
       saveAthleteMax: (athleteId, input) =>

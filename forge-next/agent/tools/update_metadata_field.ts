@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineForgeTool as defineTool } from "../lib/define-forge-tool";
 import { getCoachId } from "../lib/coach-context";
 import schema from "@/schemas/athlete-metadata.schema.json";
-import { validateDefinition } from "@/lib/metadata/domain";
+import { validateDefinition } from "@/lib/metadata/definition";
 import { saveField } from "@/lib/metadata/repository";
 export default defineTool({
   description:

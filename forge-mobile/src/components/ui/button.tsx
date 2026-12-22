@@ -40,7 +40,10 @@ export function Button({
   const styles = useStyles();
   const { colors } = useTheme();
   const blocked = disabled || loading;
-  const color = colors[tones[variant]];
+  // Primary buttons can float over a page, so a disabled one is a solid grey, not see-through.
+  const muted = disabled && variant === "primary";
+  const tone = muted ? "faint" : tones[variant];
+  const color = colors[tone];
   return (
     <Pressable
       role="button"
@@ -54,7 +57,7 @@ export function Button({
         styles[size],
         styles[variant],
         pressed && styles.pressed,
-        disabled && styles.disabled,
+        muted ? styles.muted : disabled && styles.disabled,
         style,
       ]}
     >
@@ -64,7 +67,7 @@ export function Button({
         <Icon size={size === "sm" ? 16 : 18} color={color} />
       ) : null}
       <View style={styles.label}>
-        <Text variant="label" tone={tones[variant]} numberOfLines={1}>
+        <Text variant="label" tone={tone} numberOfLines={1}>
           {label}
         </Text>
       </View>
@@ -89,4 +92,5 @@ const useStyles = makeStyles((colors) => ({
   danger: { backgroundColor: colors.dangerSoft },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.4 },
+  muted: { backgroundColor: colors.raised },
 }));

@@ -22,6 +22,29 @@ export const filterSchema = z.object({
   asOf: z.iso.date().optional(),
 });
 export type MetadataFilter = z.infer<typeof filterSchema>;
+/** The comparisons that make sense for a field, besides missing and answered. */
+export function filterOperations(field: Field): MetadataFilter["op"][] {
+  switch (field.type) {
+    case "text":
+      return ["eq", "contains"];
+    case "number":
+      return ["eq", "gte", "lte", "between"];
+    case "date":
+      return [
+        "eq",
+        "gte",
+        "lte",
+        "between",
+        ...(field.semantic === "birth_date" ? (["age_between"] as const) : []),
+      ];
+    case "single_select":
+      return ["eq", "any"];
+    case "multi_select":
+      return ["any", "all"];
+    case "boolean":
+      return ["eq"];
+  }
+}
 export function validateFilters(fields: Field[], inputs: MetadataFilter[]) {
   return inputs.map((input) => {
     const filter = filterSchema.parse(input);
@@ -29,21 +52,7 @@ export function validateFilters(fields: Field[], inputs: MetadataFilter[]) {
     if (!field) throw new Error("Unknown or archived filter field.");
     if (["missing", "answered"].includes(filter.op)) return filter;
     if (filter.value === undefined) throw new Error("Filter requires a value.");
-    const allowed: Record<Field["type"], string[]> = {
-      text: ["eq", "contains"],
-      number: ["eq", "gte", "lte", "between"],
-      date: [
-        "eq",
-        "gte",
-        "lte",
-        "between",
-        ...(field.semantic === "birth_date" ? ["age_between"] : []),
-      ],
-      single_select: ["eq", "any"],
-      multi_select: ["any", "all"],
-      boolean: ["eq"],
-    };
-    if (!allowed[field.type].includes(filter.op))
+    if (!filterOperations(field).includes(filter.op))
       throw new Error("Operator does not apply to this field type.");
     if (filter.op === "age_between") {
       if (

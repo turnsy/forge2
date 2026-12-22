@@ -22,6 +22,7 @@ import { MaxFormSheet, type MaxDraft } from "../maxes/max-form-sheet";
 import { MaxList } from "../maxes/max-list";
 import { NEW_MAX } from "../maxes/maxes-screen";
 import { AssignedPlanList } from "../plan/assigned-plan-list";
+import { ProfileSummary } from "../profile/profile-summary";
 import { PlanProgress } from "../plan/plan-progress";
 import { PlanViewer } from "../plan/plan-viewer";
 import { AssignPlanSheet } from "../plans/assign-plan-sheet";
@@ -39,6 +40,7 @@ type Tab = (typeof TABS)[number]["value"];
 export type AthleteNavigation = {
   onBack: () => void;
   onEditPlan: () => void;
+  onEditProfile: (athleteName: string) => void;
   onOpenHistory: (assignmentId: string) => void;
   onOpenMax: (exerciseId: string) => void;
 };
@@ -59,7 +61,7 @@ export function AthleteScreen({ athleteId, ...navigation }: { athleteId: string 
             {tab === "plan" ? <CurrentPlanTab detail={detail} onEdit={navigation.onEditPlan} /> : null}
             {tab === "history" ? <HistoryTab detail={detail} onOpen={navigation.onOpenHistory} /> : null}
             {tab === "maxes" ? <MaxesTab athleteId={athleteId} onOpen={navigation.onOpenMax} /> : null}
-            {tab === "profile" ? <ProfileTab detail={detail} onUnlinked={navigation.onBack} /> : null}
+            {tab === "profile" ? <ProfileTab detail={detail} onEdit={navigation.onEditProfile} onUnlinked={navigation.onBack} /> : null}
           </>
         )}
       </QueryView>
@@ -124,7 +126,15 @@ function MaxesTab({ athleteId, onOpen }: { athleteId: string; onOpen: (exerciseI
   );
 }
 
-function ProfileTab({ detail: { relationship }, onUnlinked }: { detail: CoachAthleteDetail; onUnlinked: () => void }) {
+function ProfileTab({
+  detail: { relationship },
+  onEdit,
+  onUnlinked,
+}: {
+  detail: CoachAthleteDetail;
+  onEdit: (athleteName: string) => void;
+  onUnlinked: () => void;
+}) {
   const api = useApi();
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -136,6 +146,7 @@ function ProfileTab({ detail: { relationship }, onUnlinked }: { detail: CoachAth
       onUnlinked();
       // This athlete's page is no longer readable, so drop it instead of refetching.
       queryClient.removeQueries({ queryKey: queryKeys.athlete(relationship.athleteId) });
+      queryClient.removeQueries({ queryKey: queryKeys.profile(relationship.athleteId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.allAthletes });
     },
   });
@@ -146,6 +157,7 @@ function ProfileTab({ detail: { relationship }, onUnlinked }: { detail: CoachAth
         <ListRow title="Email" value={relationship.athleteEmail} />
         {relationship.linkedAt ? <ListRow title="Joined" value={formatDate(relationship.linkedAt)} /> : null}
       </ListGroup>
+      <ProfileSummary athleteId={relationship.athleteId} onEdit={() => onEdit(relationship.athleteName)} />
       <ListGroup>
         <ListRow title="Unlink athlete" icon={Unlink} tone="danger" trailing={null} onPress={() => setConfirming(true)} />
       </ListGroup>

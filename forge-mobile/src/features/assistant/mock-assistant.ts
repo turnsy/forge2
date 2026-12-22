@@ -1,5 +1,5 @@
 import { addDeloadWeek, draftPlan, MAIN_LIFTS, scaleLoads } from "./sample-plan";
-import type { Assistant, AssistantEvent, AssistantInput, AssistantQuestion } from "./types";
+import type { Assistant, AssistantEvent, AssistantInput, AssistantQuestion, ProfileQuestion } from "./types";
 
 const DAYS: AssistantQuestion = {
   id: "days",
@@ -26,6 +26,15 @@ const maxesQuestion = (lifts: readonly string[]): AssistantQuestion => ({
   fields: lifts.map((label) => ({ id: label, label, unit: "kg" })),
 });
 
+const profileQuestion = (athlete: ProfileQuestion["athlete"]): AssistantQuestion => ({
+  id: "profile",
+  kind: "profile",
+  prompt: athlete
+    ? "Add what you know, then continue. Anything you leave blank can wait."
+    : "Set up what you want to know about every athlete, then continue.",
+  athlete,
+});
+
 type Draft = { daysPerWeek: number; lifts: readonly string[] };
 
 type Script = AsyncGenerator<AssistantEvent, void>;
@@ -50,6 +59,15 @@ export function createMockAssistant({ paceMs = 1 }: { paceMs?: number } = {}): A
   async function* interview(input: AssistantInput, signal: AbortSignal): Script {
     const { answer, conversationId } = input;
     const draft = drafts.get(conversationId) ?? { daysPerWeek: 4, lifts: MAIN_LIFTS };
+    if (answer?.questionId === "profile") {
+      yield* say(
+        answer.skipped
+          ? "No problem. You can do that any time from the athlete’s page or Settings."
+          : "Thanks. I’ll use the saved answers when I plan and when you ask me to find athletes.",
+        signal,
+      );
+      return;
+    }
     if (answer?.questionId === "days") {
       drafts.set(conversationId, { ...draft, daysPerWeek: Number(answer.optionIds[0] ?? draft.daysPerWeek) });
       yield { type: "question", question: FOCUS };
@@ -94,6 +112,11 @@ export function createMockAssistant({ paceMs = 1 }: { paceMs?: number } = {}): A
 
       if (answer) {
         yield* interview(input, signal);
+        return;
+      }
+      if (/\bprofiles?\b|\bfields?\b/i.test(text)) {
+        const about = mentions.find((mention) => mention.kind === "athlete");
+        yield { type: "question", question: profileQuestion(about ? { id: about.id, name: about.name } : null) };
         return;
       }
       if (plan && /deload|week|heav|hard|light|easier|reduce|lower|less|more|increase|raise/i.test(text)) {
