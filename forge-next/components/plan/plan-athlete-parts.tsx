@@ -2,8 +2,6 @@ import { ExerciseVideoButton } from "@/components/plan/exercise-video-button";
 import { Input } from "@/components/ui";
 import { isSetActualComplete } from "@forge/core/athlete/plan/domain";
 import { getSetNotes } from "@forge/core/plans/display";
-import { computePrescribedWeight } from "@forge/core/maxes/compute-weight";
-import type { MaxValue } from "@forge/core/maxes/compute-weight";
 import type { AbsoluteLoad, PercentageLoad, Set } from "@forge/core/plans/workout-plan";
 import {
   accordionClass,
@@ -39,17 +37,6 @@ function getAbsoluteLoadPlaceholder(set: Set): string {
   }
 
   return String((set.planned.target as AbsoluteLoad).value);
-}
-
-export function getPrescribedTargetLabel(
-  set: Set,
-  max: MaxValue | null | undefined,
-): string | undefined {
-  if (set.planned.type !== "exact" || set.planned.target.type !== "percentage") {
-    return undefined;
-  }
-  const weight = computePrescribedWeight(max ?? null, set.planned.target.value, set.planned.target.unit);
-  return weight === null ? undefined : String(weight);
 }
 
 export function athleteSetCardClassName(complete: boolean): string {

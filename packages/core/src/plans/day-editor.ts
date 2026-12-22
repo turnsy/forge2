@@ -4,6 +4,7 @@ import {
   createDefaultExercise,
   createDefaultSet,
   createDefaultSupersetBlock,
+  createExerciseId,
   createSetId,
 } from "./plan-defaults";
 import type {
@@ -173,3 +174,53 @@ export function updatePlannedSet(
   };
 }
 
+
+/** Plans can't be saved until every exercise has been chosen. */
+export function hasUnnamedExercise(plan: WorkoutPlan): boolean {
+  return plan.weeks.some((week) =>
+    week.days.some((day) =>
+      day.blocks.some((block) => block.exercises.some((exercise) => !exercise.name.trim())),
+    ),
+  );
+}
+
+/** Plans saved before exercises had ids need them before they can be edited. */
+export function ensureExerciseIds(plan: WorkoutPlan): WorkoutPlan {
+  return {
+    ...plan,
+    weeks: plan.weeks.map((week) => ({
+      ...week,
+      days: week.days.map((day) => ({
+        ...day,
+        blocks: day.blocks.map((block) => ({
+          ...block,
+          exercises: block.exercises.map((exercise) =>
+            exercise.id ? exercise : { ...exercise, id: createExerciseId() },
+          ),
+        })),
+      })),
+    })) as WorkoutPlan["weeks"],
+  };
+}
+
+export function findExercise(day: Day, exerciseId: string): ExerciseLocation | null {
+  for (const [blockPos, block] of day.blocks.entries()) {
+    const exercisePos = block.exercises.findIndex((exercise) => exercise.id === exerciseId);
+    if (exercisePos >= 0) return { blockPos, exercisePos };
+  }
+  return null;
+}
+
+/** Gives every other unfinished set the same prescription. */
+export function copySetToAll(exercise: Exercise, setPos: number): Exercise {
+  const source = exercise.sets[setPos]?.planned;
+  if (source?.type !== "exact") return exercise;
+  return {
+    ...exercise,
+    sets: exercise.sets.map((set) =>
+      set.status === "planned" && set.planned.type === "exact"
+        ? { ...set, planned: { ...source, target: { ...source.target } } }
+        : set,
+    ) as Exercise["sets"],
+  };
+}

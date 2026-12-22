@@ -1,3 +1,4 @@
+import { getPrescribedTargetLabel } from "@forge/core/athlete/plan/prescribed-target";
 import type { MutableRefObject } from "react";
 import type { AccordionVariant } from "@/components/ui/accordion";
 import type { PlanViewerView } from "@forge/core/plans/types";
@@ -11,7 +12,6 @@ import {
   AthleteSetRow,
   athleteExerciseCardClassName,
   athleteSupersetRoundCardClassName,
-  getPrescribedTargetLabel,
   type AthleteSetFormState,
 } from "@/components/plan/plan-athlete-parts";
 import {

@@ -1,5 +1,6 @@
 "use client";
 
+import { getPrescribedTargetLabel } from "@forge/core/athlete/plan/prescribed-target";
 import type { SaveSetInput } from "@forge/core/api/contract";
 import { createSetSaveQueue } from "@forge/core/athlete/plan/set-save-queue";
 import { ExerciseVideos } from "@/components/exercises/exercise-videos";
@@ -9,7 +10,6 @@ import { AthleteSkipConfirmDialog } from "@/components/athlete-skip-confirm-dial
 import { AthleteStandaloneExerciseSection } from "@/components/plan/athlete-standalone-exercise";
 import {
   AthleteSetRow,
-  getPrescribedTargetLabel,
   type AthleteSetFormState,
 } from "@/components/plan/plan-athlete-parts";
 import { PlanBlockSection } from "@/components/plan/plan-block-section";

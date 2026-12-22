@@ -5,6 +5,10 @@ import {
   addSupersetBlock,
   appendSet,
   canRemoveExercise,
+  copySetToAll,
+  ensureExerciseIds,
+  findExercise,
+  hasUnnamedExercise,
   moveBlock,
   moveExerciseInBlock,
   moveSet,
@@ -92,5 +96,35 @@ describe("day-editor", () => {
       sets: [makeSet({ id: "t", planned: { type: "target", instruction: "Easy pace" } })],
     });
     expect(updatePlannedSet(open, 0, { reps: 3 }).sets[0]).toEqual(open.sets[0]);
+  });
+
+  it("copies a prescription to every unfinished set", () => {
+    const exercise = makeExercise({
+      name: "Squat",
+      sets: [
+        makeSet({ id: "a", planned: { type: "exact", reps: 3, target: { type: "percentage", value: 90, unit: "kg" } } }),
+        makeSet({ id: "b" }),
+        makeSet({ id: "c", status: "completed" }),
+      ],
+    });
+    const reps = copySetToAll(exercise, 0).sets.map((s) => s.planned.reps);
+    expect(reps).toEqual([3, 3, 8]);
+  });
+
+  it("finds exercises, and the ones still to be chosen", () => {
+    expect(findExercise(day, row.id)).toEqual({ blockPos: 1, exercisePos: 1 });
+    expect(findExercise(day, "missing")).toBeNull();
+    expect(hasUnnamedExercise(minimalWorkoutPlan)).toBe(false);
+    expect(hasUnnamedExercise(replaceDay(minimalWorkoutPlan, 0, 0, addSupersetBlock(day)))).toBe(true);
+  });
+
+  it("gives older exercises an id without changing the others", () => {
+    const legacy = replaceDay(minimalWorkoutPlan, 0, 0, {
+      ...day,
+      blocks: [makeBlock({ exercises: [{ ...squat, id: "" }, bench] })],
+    });
+    const [first, second] = ensureExerciseIds(legacy).weeks[0].days[0].blocks[0].exercises;
+    expect(first.id).toBeTruthy();
+    expect(second!.id).toBe(bench.id);
   });
 });
