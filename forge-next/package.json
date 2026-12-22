@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "qa": "node scripts/visual-qa.mjs",
+    "qa:stop": "node scripts/visual-qa.mjs stop",
+    "qa:reset": "node scripts/visual-qa.mjs reset",
     "build": "pnpm build:eve && next build",
     "build:eve": "node scripts/build-eve.mjs",
     "start": "next start",
