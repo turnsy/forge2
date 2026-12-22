@@ -84,7 +84,7 @@ export function AthletesScreen({
         filtered={filters.length > 0 || incomplete}
         filters={
           fields.length > 0 || filters.length > 0 ? (
-            <ChipRow label="Filters" role="toolbar">
+            <ChipRow label="Filters">
               <ActionChip label="Filter" icon={ListFilter} onPress={() => setFiltering(true)} />
               {incomplete ? (
                 <ActionChip

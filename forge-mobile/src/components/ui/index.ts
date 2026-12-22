@@ -4,6 +4,7 @@ export * from "./badge";
 export * from "./button";
 export * from "./card";
 export * from "./chip";
+export * from "./chip-tabs";
 export * from "./confirm-sheet";
 export * from "./glass";
 export * from "./icon-button";

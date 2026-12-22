@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
-import { Animated, Platform, Pressable, type GestureResponderEvent } from "react-native";
+import { useMemo, useState, type ComponentType } from "react";
+import { Animated, Pressable } from "react-native";
 import { makeStyles, useTheme } from "@/theme/theme";
 import { radius } from "@/theme/tokens";
 import { Glass } from "./glass";
+import { evenSlots, useSlidingHighlight } from "./use-sliding-highlight";
 
 type TabIcon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -11,8 +12,6 @@ export type TabItem = { name: string; title: string; icon: TabIcon };
 
 export const TAB_PICKER_HEIGHT = 56;
 const INSET = 4;
-/** Movement that turns a tap into a drag. */
-const DRAG_START = 8;
 
 /** Floating glass navigation. Tap a tab, or slide the highlight to it. */
 export function TabPicker({
@@ -27,55 +26,18 @@ export function TabPicker({
   const styles = useStyles();
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
-  const [offset] = useState(() => new Animated.Value(0));
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const startX = useRef(0);
-  const tabWidth = width > 0 ? (width - INSET * 2) / items.length : 0;
-  const shown = dragIndex ?? index;
-
-  useEffect(() => {
-    if (dragIndex !== null || tabWidth === 0) return;
-    const move = Animated.spring(offset, {
-      toValue: index * tabWidth,
-      speed: 18,
-      bounciness: 5,
-      useNativeDriver: Platform.OS !== "web",
-    });
-    move.start();
-    return () => move.stop();
-  }, [dragIndex, index, offset, tabWidth]);
-
-  /** How far the highlight has been dragged, kept inside the picker. */
-  function dragOffset(event: GestureResponderEvent) {
-    const moved = index * tabWidth + event.nativeEvent.pageX - startX.current;
-    return Math.min(Math.max(moved, 0), tabWidth * (items.length - 1));
-  }
+  const slots = useMemo(() => evenSlots(width, items.length, INSET), [width, items.length]);
+  const { offset, shown, ready, handlers } = useSlidingHighlight({ slots, index, onSelect });
 
   return (
     <Glass
+      {...handlers}
       role="tablist"
       style={styles.picker}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      onStartShouldSetResponderCapture={(event) => {
-        startX.current = event.nativeEvent.pageX;
-        return false;
-      }}
-      onMoveShouldSetResponderCapture={(event) =>
-        tabWidth > 0 && Math.abs(event.nativeEvent.pageX - startX.current) > DRAG_START
-      }
-      onResponderMove={(event) => {
-        const next = dragOffset(event);
-        offset.setValue(next);
-        setDragIndex(Math.round(next / tabWidth));
-      }}
-      onResponderRelease={(event) => {
-        setDragIndex(null);
-        onSelect(Math.round(dragOffset(event) / tabWidth));
-      }}
-      onResponderTerminate={() => setDragIndex(null)}
     >
-      {tabWidth > 0 ? (
-        <Animated.View style={[styles.lens, { width: tabWidth, transform: [{ translateX: offset }] }]} />
+      {ready ? (
+        <Animated.View style={[styles.lens, { width: slots?.[0].width, transform: [{ translateX: offset }] }]} />
       ) : null}
       {items.map(({ name, title, icon: Icon }, position) => {
         const selected = position === shown;
@@ -110,7 +72,7 @@ const useStyles = makeStyles((colors) => ({
     position: "absolute",
     top: INSET,
     bottom: INSET,
-    left: INSET,
+    left: 0,
     borderRadius: radius.full,
     backgroundColor: colors.lens,
   },

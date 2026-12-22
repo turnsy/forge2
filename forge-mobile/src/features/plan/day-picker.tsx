@@ -3,7 +3,7 @@ import { getDayTitle, getWeekTitle } from "@forge/core/plans/display";
 import type { DaySelection } from "@forge/core/plans/plan-day-navigator";
 import type { Day, WorkoutPlan } from "@forge/core/plans/workout-plan";
 import { useState } from "react";
-import { Chip, ChipRow, ListGroup, ListRow, MenuChip, Sheet } from "@/components/ui";
+import { ChipTabs, ListGroup, ListRow, MenuChip, Sheet } from "@/components/ui";
 
 function dayDot(day: Day): "success" | "warning" | undefined {
   if (!isDayResolved(day)) return undefined;
@@ -30,20 +30,15 @@ export function DayPicker({
   if (!week || (!showWeeks && !showDays)) return null;
   return (
     <>
-      <ChipRow label="Days">
-        {showWeeks ? <MenuChip label={getWeekTitle(week, selection.weekPos)} onPress={() => setChoosing(true)} /> : null}
-        {showDays
-          ? week.days.map((day, dayPos) => (
-              <Chip
-                key={dayPos}
-                label={getDayTitle(day, dayPos)}
-                selected={dayPos === selection.dayPos}
-                dot={dayDot(day)}
-                onPress={() => onSelect({ weekPos: selection.weekPos, dayPos })}
-              />
-            ))
-          : null}
-      </ChipRow>
+      <ChipTabs
+        label="Days"
+        leading={
+          showWeeks ? <MenuChip label={getWeekTitle(week, selection.weekPos)} onPress={() => setChoosing(true)} /> : null
+        }
+        items={showDays ? week.days.map((day, dayPos) => ({ label: getDayTitle(day, dayPos), dot: dayDot(day) })) : []}
+        index={selection.dayPos}
+        onSelect={(dayPos) => onSelect({ weekPos: selection.weekPos, dayPos })}
+      />
       <Sheet open={choosing} title="Week" onClose={() => setChoosing(false)}>
         <ListGroup>
           {plan.weeks.map((item, weekPos) => (

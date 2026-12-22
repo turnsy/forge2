@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-native";
 import { ListFilter, X } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
-import { ActionChip, Chip, ChipRow } from "./chip";
+import { ActionChip, ChipRow, MenuChip } from "./chip";
+import { ChipTabs } from "./chip-tabs";
 import { SegmentedControl } from "./segmented-control";
 
 const OPTIONS = ["Plan", "History", "Maxes", "Profile"].map((label) => ({ value: label, label }));
@@ -16,17 +17,18 @@ function Chips() {
   const [selected, setSelected] = useState(1);
   return (
     <View style={{ marginHorizontal: 4 }}>
-      <ChipRow label="Days">
-        {["Lower", "Upper", "Full body", "Conditioning"].map((label, index) => (
-          <Chip
-            key={label}
-            label={label}
-            selected={index === selected}
-            dot={index === 0 ? "success" : index === 1 ? "warning" : undefined}
-            onPress={() => setSelected(index)}
-          />
-        ))}
-      </ChipRow>
+      <ChipTabs
+        label="Days"
+        leading={<MenuChip label="Week 2" onPress={() => {}} />}
+        items={[
+          { label: "Lower", dot: "success" },
+          { label: "Upper", dot: "warning" },
+          { label: "Full body" },
+          { label: "Conditioning" },
+        ]}
+        index={selected}
+        onSelect={setSelected}
+      />
     </View>
   );
 }
@@ -39,7 +41,7 @@ export const Segmented: StoryObj<typeof meta> = {};
 export const DayChips: StoryObj<typeof meta> = { render: () => <Chips /> };
 export const Filters: StoryObj<typeof meta> = {
   render: () => (
-    <ChipRow label="Filters" role="toolbar">
+    <ChipRow label="Filters">
       <ActionChip label="Filter" icon={ListFilter} onPress={() => {}} />
       <ActionChip label="Main sport: Football" icon={X} accessibilityLabel="Remove filter" onPress={() => {}} />
     </ChipRow>
