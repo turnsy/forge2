@@ -110,3 +110,14 @@ do $$begin
  assert (select definition->>'unit' from athlete_metadata_value_events where field_id='30000000-0000-0000-0000-000000000001' order by id desc limit 1)='lb','converted event uses new unit';
 end$$;
 reset role;
+
+-- Some installations store lowercase codes. Intake must agree with linking.
+create or replace function public.normalize_invite_code(p_code text)
+returns text language sql immutable as $$select lower(btrim(p_code))$$;
+update profiles set invite_code='coacha01' where invite_code='COACHA01';
+set role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
+do $$begin
+ assert jsonb_array_length(get_metadata_invite_fields(' CoAcHa01 ')->'fields')>0,'intake follows link normalization';
+end$$;
+reset role;
