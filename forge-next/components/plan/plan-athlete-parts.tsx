@@ -61,7 +61,7 @@ export function athleteReadOnlySetCardClassName(set: Set): string {
     return [
       accordionClass("default"),
       "space-y-2 !p-3",
-      "border-orange-500/35 bg-orange-500/10",
+      "border-warning-border bg-warning-muted",
     ].join(" ");
   }
 
@@ -122,7 +122,7 @@ function SetRowInputs({
         onChange={
           readOnly ? undefined : (event) => onRepsChange?.(event.target.value)
         }
-        className="w-16"
+        className="min-w-0 max-w-14 !px-1 text-center tabular-nums"
         size="sm"
       />
       <span className="shrink-0 text-sm text-surface-muted">of</span>
@@ -140,7 +140,7 @@ function SetRowInputs({
         onChange={
           readOnly ? undefined : (event) => onTargetChange?.(event.target.value)
         }
-        className="w-16"
+        className="min-w-0 max-w-20 !px-1 text-center tabular-nums"
         size="sm"
       />
       {unit ? <span className="shrink-0 text-sm text-surface-muted">{unit}</span> : null}
@@ -217,8 +217,8 @@ export function AthleteSetRow({
       data-set-complete={complete ? "true" : "false"}
     >
       <AthleteSetNotes notes={notes} />
-      <div className="flex items-center gap-3">
-        <span className="w-6 shrink-0 text-center text-sm font-medium text-surface-muted">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <span className="w-4 shrink-0 text-center text-sm font-medium text-surface-muted sm:w-6">
           {setIdx + 1}
         </span>
         <SetRowInputs

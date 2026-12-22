@@ -146,12 +146,13 @@ function CoachAthleteMaxFormFields({
         ) : null}
       </div>
       <div className="mt-6 flex justify-end gap-3">
-        <Button type="button" variant="secondary" size="sm" onClick={onClose}>
+        <Button type="button" variant="secondary" size="sm" fullWidth={false} onClick={onClose}>
           Cancel
         </Button>
         <Button
           type="button"
           size="sm"
+          fullWidth={false}
           disabled={
             !Number.isFinite(Number(value)) ||
             Number(value) <= 0 ||

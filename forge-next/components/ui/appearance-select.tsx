@@ -49,12 +49,25 @@ export function AppearanceSelect({ compact = false }: { compact?: boolean }) {
 
   return (
     <label
-      className={`flex items-center gap-3 text-xs text-surface-muted ${compact ? "justify-center" : "px-1"}`}
+      className={`flex items-center gap-3 text-xs text-surface-muted ${compact ? "relative justify-center" : "px-1"}`}
     >
       <span className={compact ? "sr-only" : ""}>Appearance</span>
+      {compact ? (
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute size-4 text-surface-foreground"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="M10 3a7 7 0 0 1 0 14Z" fill="currentColor" stroke="none" />
+        </svg>
+      ) : null}
       <select
         aria-label="Appearance"
-        className={`min-h-9 min-w-0 rounded-lg border border-glass-border bg-glass px-2 text-xs text-surface-foreground outline-none focus-visible:ring-2 focus-visible:ring-glass-control-border ${compact ? "w-9" : "ml-auto"}`}
+        className={`min-h-9 min-w-0 rounded-lg border border-glass-border bg-glass px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-glass-control-border ${compact ? "w-9 appearance-none text-transparent" : "ml-auto text-surface-foreground"}`}
         value={appearance}
         onChange={(event) => {
           const next = parseAppearance(event.target.value);

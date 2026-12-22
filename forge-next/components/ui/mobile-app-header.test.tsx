@@ -12,6 +12,8 @@ import { PageHeader } from "./page-header";
 import { ScrollPage } from "./scroll-page";
 import { PlusIcon } from "@/components/icons/plus-icon";
 
+vi.mock("@/lib/hooks/use-is-mobile", () => ({ useIsMobile: () => true }));
+
 let pathname = "/coach/plans";
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
@@ -115,8 +117,9 @@ describe("shared mobile app header", () => {
       </MobileAppHeaderProvider>
     );
     const view = render(page(true));
+    const header = within(view.container.querySelector("[data-mobile-app-header]") as HTMLElement);
     expect(
-      screen.getByRole("button", { name: "Plan actions" }),
+      header.getByRole("button", { name: "Plan actions" }),
     ).toBeInTheDocument();
     pathname = "/coach";
     view.rerender(page(false));
@@ -153,6 +156,6 @@ describe("shared mobile app header", () => {
     expect(
       screen.queryByRole("button", { name: "Close history" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add max" })).toBeInTheDocument();
+    expect(within(result.container.querySelector("[data-mobile-app-header]") as HTMLElement).getByRole("button", { name: "Add max" })).toBeInTheDocument();
   });
 });

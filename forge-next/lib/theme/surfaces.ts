@@ -140,7 +140,7 @@ export function listRowClass(tone: GlassSurfaceTone = "default"): string {
 }
 
 export function authLandingClass(): string {
-  return "auth-hero-background fixed inset-0 flex w-full flex-col items-center justify-center pt-[max(1rem,env(safe-area-inset-top,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))]";
+  return "auth-hero-background grid min-h-dvh w-full grid-rows-[auto_1fr] gap-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))]";
 }
 
 export function authHeroTitleClass(): string {

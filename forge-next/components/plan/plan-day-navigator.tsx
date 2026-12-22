@@ -149,11 +149,13 @@ export function PlanDayNavigator({
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      {view === "athlete" && !readOnly && !mobileHeader ? (
-        <PageHeader
-          title={plan.name}
-          actions={<SaveIndicator status={saveStatus} />}
-        />
+      {view === "athlete" && !readOnly ? (
+        <div className={mobileHeader ? "hidden md:block" : undefined}>
+          <PageHeader
+            title={plan.name}
+            actions={<SaveIndicator status={saveStatus} />}
+          />
+        </div>
       ) : null}
 
       {view === "athlete" && !readOnly && mobileHeader && saveStatus !== "idle" ? <div className="md:hidden"><SaveIndicator status={saveStatus} /></div> : null}

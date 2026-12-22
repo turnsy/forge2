@@ -55,7 +55,7 @@ describe("PlanDayView", () => {
     expect(completedRow?.querySelector("input")).toHaveAttribute("readonly");
   });
 
-  it("shades skipped sets orange with empty inputs in athlete read-only view", () => {
+  it("uses warning styling for skipped sets with empty inputs in athlete read-only view", () => {
     const { container } = render(
       <PlanDayView
         plan={makePlan({ dayComplete: true, includeSkippedSet: true })}
@@ -72,7 +72,7 @@ describe("PlanDayView", () => {
     expect(screen.queryByDisplayValue("80")).not.toBeInTheDocument();
 
     const skippedRow = container.querySelector('[data-set-status="skipped"]');
-    expect(skippedRow).toHaveClass("bg-orange-500/10");
+    expect(skippedRow).toHaveClass("bg-warning-muted");
     expect(skippedRow).toHaveAttribute("data-set-complete", "false");
   });
 
