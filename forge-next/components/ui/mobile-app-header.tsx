@@ -4,6 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { ForgeLogo } from "@/components/forge-logo";
+import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import { ProgressiveBlur } from "./progressive-blur";
 
 // Used by both the sidebar toggle and every mobile header action.
@@ -70,7 +71,8 @@ export function MobileAppHeaderProvider({
 export function MobileAppHeader() {
   const header = useMobileAppHeader();
   const pathname = usePathname();
-  if (!header) return null;
+  const isMobile = useIsMobile();
+  if (!header || !isMobile) return null;
   const { setNavigation, setTitle, setActions } = header;
   return (
     <div className="relative z-30 shrink-0 md:hidden" data-mobile-app-header>

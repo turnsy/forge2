@@ -1,34 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
 
 function readIsMobile(): boolean {
-  if (typeof window === "undefined") {
-    return false;
-  }
-
   return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
 }
 
+function subscribe(onChange: () => void): () => void {
+  const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY);
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
+}
+
+function readServerIsMobile(): boolean {
+  return false;
+}
+
 export function useIsMobile(): boolean {
-  const [isMobile, setIsMobile] = useState(readIsMobile);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY);
-
-    function update() {
-      setIsMobile(mediaQuery.matches);
-    }
-
-    update();
-    mediaQuery.addEventListener("change", update);
-
-    return () => {
-      mediaQuery.removeEventListener("change", update);
-    };
-  }, []);
-
-  return isMobile;
+  return useSyncExternalStore(subscribe, readIsMobile, readServerIsMobile);
 }
