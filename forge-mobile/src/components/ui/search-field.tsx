@@ -46,8 +46,8 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "center",
     gap: space.sm,
     height: 46,
-    paddingLeft: space.md + 2,
-    borderRadius: radius.md,
+    paddingLeft: space.lg,
+    borderRadius: radius.full,
     backgroundColor: colors.raised,
   },
   input: {

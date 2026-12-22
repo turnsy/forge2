@@ -1,4 +1,3 @@
-import { getDayTitle } from "@forge/core/plans/display";
 import {
   getInitialDaySelection,
   resolveDayLocation,
@@ -7,7 +6,6 @@ import {
 import type { PlanViewerView } from "@forge/core/plans/types";
 import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 import { useState } from "react";
-import { Text } from "@/components/ui";
 import { DayPicker } from "./day-picker";
 import { DayView } from "./day-view";
 
@@ -21,7 +19,6 @@ export function PlanViewer({ plan, view = "coach" }: { plan: WorkoutPlan; view?:
   return (
     <>
       <DayPicker plan={plan} selection={shown} onSelect={setSelection} />
-      <Text variant="title">{getDayTitle(day, shown.dayPos)}</Text>
       <DayView day={day} />
     </>
   );

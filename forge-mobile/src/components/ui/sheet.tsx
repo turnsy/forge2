@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles } from "@/theme/theme";
-import { CONTENT_WIDTH, radius, space } from "@/theme/tokens";
+import { CONTENT_WIDTH, space } from "@/theme/tokens";
 import { IconButton } from "./icon-button";
 import { Text } from "./text";
 
@@ -70,7 +70,7 @@ export function Sheet({
   }, [mounted, open, progress]);
 
   if (!mounted) return null;
-  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [360, 0] });
+  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [420, 0] });
   return (
     <Modal transparent statusBarTranslucent animationType="none" visible onRequestClose={onClose}>
       <Animated.View style={[styles.scrim, { opacity: progress }]}>
@@ -88,14 +88,14 @@ export function Sheet({
           style={[
             styles.sheet,
             tall && styles.tall,
-            { paddingBottom: Math.max(insets.bottom, space.lg), transform: [{ translateY }] },
+            { marginBottom: Math.max(insets.bottom - space.md, space.sm), transform: [{ translateY }] },
           ]}
         >
           <View style={styles.header}>
             <View style={styles.title}>
               <Text variant="heading">{shown.title}</Text>
             </View>
-            <IconButton icon={X} label="Close" tone="muted" onPress={onClose} />
+            <IconButton filled icon={X} label="Close" tone="muted" onPress={onClose} />
           </View>
           <ScrollView
             style={tall ? styles.fill : styles.shrink}
@@ -117,23 +117,22 @@ const useStyles = makeStyles((colors) => ({
   scrim: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim },
   anchor: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
   sheet: {
-    width: "100%",
+    alignSelf: "center",
+    width: "96%",
+    paddingBottom: space.lg,
     maxWidth: CONTENT_WIDTH,
     maxHeight: "90%",
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: colors.line,
-    backgroundColor: colors.background,
+    overflow: "hidden",
+    borderRadius: 34,
+    backgroundColor: colors.sheet,
   },
   tall: { height: "90%" },
   header: {
     flexDirection: "row",
     alignItems: "center",
     paddingLeft: space.xl,
-    paddingRight: space.sm,
-    paddingVertical: space.sm,
+    paddingRight: space.md,
+    paddingVertical: space.md,
   },
   title: { flex: 1, minWidth: 0 },
   content: { gap: space.lg, paddingHorizontal: space.xl, paddingBottom: space.lg },

@@ -80,8 +80,8 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: space.lg,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: "transparent",
+    backgroundColor: colors.raised,
     color: colors.text,
     fontFamily: fonts.regular,
     // 16 also stops mobile Safari zooming in on focus.
@@ -89,7 +89,7 @@ const useStyles = makeStyles((colors) => ({
     ...NO_FOCUS_RING,
   },
   multiline: { minHeight: 88, paddingVertical: space.md, textAlignVertical: "top" },
-  focused: { borderColor: colors.accent },
+  focused: { borderColor: colors.faint },
   invalid: { borderColor: colors.danger },
   disabled: { opacity: 0.5 },
 }));

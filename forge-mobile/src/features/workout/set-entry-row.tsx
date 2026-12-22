@@ -101,6 +101,11 @@ export function SetEntryRow({
           <Text variant="caption" tone="muted">
             {planned.target.unit}
           </Text>
+          {planned.target.type === "percentage" ? (
+            <Text variant="caption" tone="faint" numeric style={styles.percentage}>
+              {formatLoad(planned.target)}
+            </Text>
+          ) : null}
         </View>
         <Pressable
           role="checkbox"
@@ -112,11 +117,9 @@ export function SetEntryRow({
           <Check size={18} strokeWidth={2.5} color={logged ? colors.background : colors.faint} />
         </Pressable>
       </View>
-      {planned.target.type === "percentage" || notes ? (
+      {notes ? (
         <Text variant="caption" tone="faint" style={styles.note}>
-          {[planned.target.type === "percentage" ? formatLoad(planned.target) : null, notes]
-            .filter(Boolean)
-            .join(" · ")}
+          {notes}
         </Text>
       ) : null}
     </View>
@@ -130,17 +133,15 @@ const useStyles = makeStyles((colors) => ({
   number: { width: 16 },
   input: {
     height: TOUCH_SIZE,
-    borderRadius: radius.sm + 2,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.background,
+    borderRadius: radius.md,
+    backgroundColor: colors.raised,
     color: colors.text,
     fontFamily: fonts.medium,
     fontSize: 16,
     fontVariant: ["tabular-nums"],
     ...NO_FOCUS_RING,
   },
-  inputLogged: { borderColor: "transparent", backgroundColor: colors.successSoft },
+  inputLogged: { backgroundColor: "transparent" },
   reps: { width: 68, textAlign: "center" },
   target: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", paddingRight: space.md },
   targetInput: {
@@ -160,9 +161,11 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.full,
-    backgroundColor: colors.raised,
+    borderWidth: 1.5,
+    borderColor: colors.line,
   },
-  ticked: { backgroundColor: colors.success },
+  ticked: { borderColor: colors.success, backgroundColor: colors.success },
   pressed: { opacity: 0.7 },
+  percentage: { minWidth: 40, textAlign: "right" },
   note: { paddingLeft: 24 },
 }));

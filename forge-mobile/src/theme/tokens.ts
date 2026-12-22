@@ -24,6 +24,13 @@ export type Colors = {
   danger: string;
   dangerSoft: string;
   scrim: string;
+  /** Bottom sheets, a step away from the page so grouped rows still show. */
+  sheet: string;
+  /** Tint of floating glass where the system doesn't draw its own. */
+  glass: string;
+  glassEdge: string;
+  /** The chosen item on glass. */
+  lens: string;
 };
 
 type BaseColors = Omit<Colors, "accent" | "accentSoft" | "onAccent">;
@@ -31,52 +38,60 @@ type AccentColors = Pick<Colors, "accent" | "accentSoft" | "onAccent">;
 
 const base: Record<ColorScheme, BaseColors> = {
   dark: {
-    background: "#09090b",
-    surface: "#131315",
-    raised: "#1f1f23",
-    line: "#27272a",
-    segment: "#38383e",
-    text: "#fafafa",
-    muted: "#a1a1aa",
-    faint: "#85858f",
-    success: "#6ee7b7",
-    successSoft: "#6ee7b71f",
-    warning: "#fdba74",
-    warningSoft: "#fdba741f",
-    danger: "#fca5a5",
-    dangerSoft: "#fca5a51f",
-    scrim: "#000000a6",
+    background: "#141413",
+    surface: "#1f1e1d",
+    raised: "#2b2a28",
+    line: "#33312f",
+    segment: "#45433f",
+    text: "#f7f5f0",
+    muted: "#aeaba3",
+    faint: "#8f8c84",
+    success: "#7ddcaa",
+    successSoft: "#7ddcaa1f",
+    warning: "#f2b87c",
+    warningSoft: "#f2b87c1f",
+    danger: "#ff9d90",
+    dangerSoft: "#ff9d901f",
+    scrim: "#00000099",
+    sheet: "#1a1918",
+    glass: "#35343194",
+    glassEdge: "#ffffff24",
+    lens: "#ffffff1f",
   },
   light: {
-    background: "#fafafa",
+    background: "#f7f5f1",
     surface: "#ffffff",
-    raised: "#efeff1",
-    line: "#e4e4e7",
+    raised: "#ebe8e2",
+    line: "#e6e2db",
     segment: "#ffffff",
-    text: "#18181b",
-    muted: "#52525b",
-    faint: "#6b6b75",
-    success: "#047857",
-    successSoft: "#0478571a",
-    warning: "#b45309",
-    warningSoft: "#b453091a",
-    danger: "#b91c1c",
-    dangerSoft: "#b91c1c14",
-    scrim: "#18181b66",
+    text: "#1c1b19",
+    muted: "#5b5851",
+    faint: "#6f6b63",
+    success: "#17714a",
+    successSoft: "#17714a1a",
+    warning: "#9a5412",
+    warningSoft: "#9a54121a",
+    danger: "#b3261e",
+    dangerSoft: "#b3261e14",
+    scrim: "#1c1b1959",
+    sheet: "#f7f5f1",
+    glass: "#ffffff9e",
+    glassEdge: "#ffffffd9",
+    lens: "#1c1b1914",
   },
 };
 
 /** Coach is red and athlete is green, as on the web. Signed-out screens stay neutral. */
 const accents: Record<ColorScheme, Record<UserRole | "neutral", AccentColors>> = {
   dark: {
-    coach: { accent: "#f87171", accentSoft: "#f8717124", onAccent: "#1c0707" },
-    athlete: { accent: "#4ade80", accentSoft: "#4ade8024", onAccent: "#04170b" },
-    neutral: { accent: "#fafafa", accentSoft: "#fafafa1f", onAccent: "#09090b" },
+    coach: { accent: "#ff8674", accentSoft: "#ff867424", onAccent: "#200806" },
+    athlete: { accent: "#6fd99a", accentSoft: "#6fd99a24", onAccent: "#06170d" },
+    neutral: { accent: "#f7f5f0", accentSoft: "#f7f5f01f", onAccent: "#141413" },
   },
   light: {
-    coach: { accent: "#dc2626", accentSoft: "#dc262614", onAccent: "#ffffff" },
-    athlete: { accent: "#15803d", accentSoft: "#15803d14", onAccent: "#ffffff" },
-    neutral: { accent: "#18181b", accentSoft: "#18181b14", onAccent: "#ffffff" },
+    coach: { accent: "#c93a26", accentSoft: "#c93a2614", onAccent: "#ffffff" },
+    athlete: { accent: "#1b7a48", accentSoft: "#1b7a4814", onAccent: "#ffffff" },
+    neutral: { accent: "#1c1b19", accentSoft: "#1c1b1914", onAccent: "#ffffff" },
   },
 };
 
@@ -86,7 +101,28 @@ export function colorsFor(scheme: ColorScheme, role: UserRole | "neutral"): Colo
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 24, full: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 20, xl: 26, full: 999 } as const;
+
+/** Soft tints that tell people apart in a list. */
+export const PERSON_TINTS: Record<ColorScheme, readonly { background: string; text: string }[]> = {
+  dark: [
+    { background: "#3d2c26", text: "#eeb7a0" },
+    { background: "#26352d", text: "#a5d3b7" },
+    { background: "#29303f", text: "#aebfe6" },
+    { background: "#393022", text: "#e2c48b" },
+    { background: "#362a3a", text: "#d3b0de" },
+  ],
+  light: [
+    { background: "#f3ddd3", text: "#7d3d25" },
+    { background: "#d8e8dd", text: "#24573a" },
+    { background: "#dbe2f3", text: "#33477c" },
+    { background: "#f0e4c9", text: "#6a4c12" },
+    { background: "#ebdcef", text: "#653b73" },
+  ],
+};
+
+/** Room above the content for the floating buttons. */
+export const TOP_BAR_HEIGHT = 56;
 
 /** Smallest comfortable touch target. */
 export const TOUCH_SIZE = 44;
@@ -98,12 +134,15 @@ export const fonts = {
   regular: "Geist_400Regular",
   medium: "Geist_500Medium",
   semibold: "Geist_600SemiBold",
+  /** Titles. Geometric, like the Forge wordmark. */
+  heading: "Sora_600SemiBold",
+  display: "Sora_700Bold",
 } as const;
 
 export const typeScale = {
-  display: { fontFamily: fonts.semibold, fontSize: 32, lineHeight: 38, letterSpacing: -0.8 },
-  title: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
-  heading: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 24, letterSpacing: -0.2 },
+  display: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, letterSpacing: -1 },
+  title: { fontFamily: fonts.display, fontSize: 21, lineHeight: 28, letterSpacing: -0.5 },
+  heading: { fontFamily: fonts.heading, fontSize: 16, lineHeight: 24, letterSpacing: -0.3 },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
   label: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20 },
   caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },

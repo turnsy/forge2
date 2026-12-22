@@ -4,7 +4,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { ArrowUp, AtSign, ClipboardList, Paperclip, Square, User, X } from "lucide-react-native";
 import { useRef, useState, type ComponentRef } from "react";
 import { Pressable, TextInput, View } from "react-native";
-import { IconButton, ListGroup, ListRow, Text } from "@/components/ui";
+import { Glass, IconButton, ListGroup, ListRow, Text } from "@/components/ui";
 import { useApi } from "@/lib/services/context";
 import { useDebounced } from "@/lib/use-debounced";
 import { makeStyles, useTheme } from "@/theme/theme";
@@ -57,7 +57,7 @@ export function Composer({
   return (
     <View style={styles.wrap}>
       {query !== null ? <MentionSuggestions query={query} onPick={mention} /> : null}
-      <View style={styles.box}>
+      <Glass style={styles.box}>
         {attachments.length > 0 ? (
           <View style={styles.files}>
             {attachments.map((file) => (
@@ -80,7 +80,7 @@ export function Composer({
           ref={input}
           accessibilityLabel="Message"
           multiline
-          placeholder="Ask for a plan, or a change to one"
+          placeholder="Ask for a plan or a change"
           placeholderTextColor={colors.faint}
           selectionColor={colors.accent}
           keyboardAppearance={scheme}
@@ -108,13 +108,13 @@ export function Composer({
             style={({ pressed }) => [styles.send, !running && !canSend && styles.sendIdle, pressed && styles.pressed]}
           >
             {running ? (
-              <Square size={14} fill={colors.onAccent} color={colors.onAccent} />
+              <Square size={14} fill={colors.background} color={colors.background} />
             ) : (
-              <ArrowUp size={20} color={canSend ? colors.onAccent : colors.faint} />
+              <ArrowUp size={20} color={canSend ? colors.background : colors.faint} />
             )}
           </Pressable>
         </View>
-      </View>
+      </Glass>
     </View>
   );
 }
@@ -153,10 +153,7 @@ function MentionSuggestions({ query, onPick }: { query: string; onPick: (mention
 const useStyles = makeStyles((colors) => ({
   wrap: { gap: space.sm },
   box: {
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderRadius: 28,
   },
   files: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingHorizontal: space.md, paddingTop: space.md },
   file: {
@@ -171,7 +168,7 @@ const useStyles = makeStyles((colors) => ({
   },
   fileName: { flexShrink: 1 },
   input: {
-    minHeight: 48,
+    minHeight: 46,
     maxHeight: 140,
     paddingHorizontal: space.lg,
     paddingTop: space.md + 2,
@@ -191,8 +188,8 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.full,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.text,
   },
-  sendIdle: { backgroundColor: colors.raised },
+  sendIdle: { backgroundColor: colors.lens },
   pressed: { opacity: 0.7 },
 }));

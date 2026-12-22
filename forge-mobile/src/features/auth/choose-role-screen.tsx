@@ -18,7 +18,7 @@ export function ChooseRoleScreen() {
   });
   return (
     <ThemeProvider role={role}>
-      <Screen title="How will you use Forge?" subtitle="This can’t be changed later.">
+      <Screen branded title="How will you use Forge?" subtitle="This can’t be changed later.">
         <SegmentedControl label="I am" options={ROLE_OPTIONS} value={role} onChange={setRole} />
         <Message>{choose.error ? errorMessage(choose.error) : null}</Message>
         <Button

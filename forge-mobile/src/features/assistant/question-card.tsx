@@ -1,7 +1,7 @@
 import type { WeightUnit } from "@forge/core/maxes/units";
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Card, ListGroup, ListRow, Text, TextField } from "@/components/ui";
+import { Button, ListGroup, ListRow, Text, TextField } from "@/components/ui";
 import { makeStyles } from "@/theme/theme";
 import { space } from "@/theme/tokens";
 import { normalizeDecimal } from "../workout/log-state";
@@ -19,27 +19,28 @@ export function QuestionCard({
   disabled: boolean;
   onAnswer: (answer: AssistantAnswer) => void;
 }) {
+  const styles = useStyles();
   if (answer) {
     return (
-      <Card>
+      <View style={styles.answered}>
         <Text variant="caption" tone="muted">
           {question.prompt}
         </Text>
         <Text variant="label">{describeAnswer(question, answer)}</Text>
-      </Card>
+      </View>
     );
   }
   const respond = (given: Partial<AssistantAnswer>) =>
     onAnswer({ questionId: question.id, optionIds: [], maxes: [], skipped: false, ...given });
   return (
-    <Card>
+    <View style={styles.question}>
       <Text variant="heading">{question.prompt}</Text>
       {question.kind === "maxes" ? (
         <MaxFields question={question} disabled={disabled} onRespond={respond} />
       ) : (
         <Choices question={question} disabled={disabled} onRespond={respond} />
       )}
-    </Card>
+    </View>
   );
 }
 
@@ -144,7 +145,9 @@ function Actions({
   );
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles((colors) => ({
+  answered: { gap: 2, paddingLeft: space.md, borderLeftWidth: 2, borderLeftColor: colors.line },
+  question: { gap: space.md },
   fields: { gap: space.md },
   actions: { flexDirection: "row", gap: space.sm },
   action: { flex: 1 },

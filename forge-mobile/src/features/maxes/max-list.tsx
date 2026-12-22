@@ -1,12 +1,16 @@
 import { formatDate } from "@forge/core/format/date";
-import { filterMaxSummaries } from "@forge/core/maxes/group-by-exercise";
+import { filterMaxSummaries, type ExerciseMaxSummary } from "@forge/core/maxes/group-by-exercise";
 import { Dumbbell } from "lucide-react-native";
 import { useState } from "react";
-import { Button, EmptyState, ListGroup, ListRow, QueryView, SearchField } from "@/components/ui";
+import { Button, EmptyState, ListGroup, ListRow, QueryView, SearchField, Text } from "@/components/ui";
 import { useMaxes } from "./use-maxes";
 
 /** Search only earns its space once the list is longer than a screen. */
 const SEARCH_FROM = 8;
+
+export function currentMax({ currentValue, currentUnit }: ExerciseMaxSummary): string {
+  return currentValue === null ? "Not recorded" : `${currentValue} ${currentUnit}`;
+}
 
 export function MaxList({
   athleteId,
@@ -48,10 +52,11 @@ export function MaxList({
                     key={summary.exerciseId}
                     title={summary.exerciseName}
                     subtitle={formatDate(summary.loggedAt)}
-                    value={
-                      summary.currentValue === null
-                        ? "Not recorded"
-                        : `${summary.currentValue} ${summary.currentUnit}`
+                    accessibilityLabel={`${summary.exerciseName}, ${currentMax(summary)}`}
+                    trailing={
+                      <Text variant="heading" tone={summary.currentValue === null ? "muted" : "text"} numeric>
+                        {currentMax(summary)}
+                      </Text>
                     }
                     onPress={() => onOpen(summary.exerciseId)}
                   />

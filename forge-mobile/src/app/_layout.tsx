@@ -1,6 +1,7 @@
 import "@/lib/polyfills";
 import { errorMessage } from "@forge/core/api/errors";
 import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, useFonts } from "@expo-google-fonts/geist";
+import { Sora_600SemiBold, Sora_700Bold } from "@expo-google-fonts/sora";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -16,7 +17,7 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [services] = useState(createServices);
-  const [fontsLoaded, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold });
+  const [fontsLoaded, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Sora_600SemiBold, Sora_700Bold });
   // System fonts are a fine fallback, so a font problem never blocks the app.
   if (!fontsLoaded && !fontError) return null;
   return (

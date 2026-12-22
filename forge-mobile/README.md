@@ -35,6 +35,15 @@ must be in the Supabase project's redirect URLs.
 
 Run `pnpm storybook:generate` after changing `.rnstorybook/main.ts`.
 
+## Look
+
+- `Glass` is only for controls that float over content: the tab picker, the top
+  buttons and title, and the message box. It is Liquid Glass on iOS 26, blur on
+  older iPhones and the web, and a solid surface on Android.
+- Titles use Sora; everything else uses Geist.
+- The Forge mark stands for the assistant. The full logo introduces the app.
+- Main buttons are ink. The role color marks selection and progress.
+
 ## The assistant
 
 Its replies are scripted in every build, including ones connected to a server.

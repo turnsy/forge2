@@ -20,9 +20,9 @@ export type ButtonProps = {
 };
 
 const tones: Record<ButtonVariant, TextTone> = {
-  primary: "onAccent",
+  primary: "background",
   secondary: "text",
-  ghost: "accent",
+  ghost: "text",
   danger: "danger",
 };
 
@@ -78,12 +78,12 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "center",
     justifyContent: "center",
     gap: space.sm,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
   },
   md: { minHeight: 50, paddingHorizontal: space.xl },
-  sm: { minHeight: TOUCH_SIZE - 8, paddingHorizontal: space.md, borderRadius: radius.sm + 2 },
+  sm: { minHeight: TOUCH_SIZE - 8, paddingHorizontal: space.md },
   label: { flexShrink: 1 },
-  primary: { backgroundColor: colors.accent },
+  primary: { backgroundColor: colors.text },
   secondary: { backgroundColor: colors.raised },
   ghost: { backgroundColor: "transparent" },
   danger: { backgroundColor: colors.dangerSoft },

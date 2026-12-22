@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles } from "@/theme/theme";
 import { radius, space } from "@/theme/tokens";
+import { Glass } from "./glass";
 import { Text } from "./text";
 
 const ToastContext = createContext<(message: string) => void>(() => {});
@@ -33,22 +34,20 @@ export function Toast({ message }: { message: string }) {
   const insets = useSafeAreaInsets();
   return (
     <View pointerEvents="none" style={[styles.anchor, { top: insets.top + space.sm }]}>
-      <View role="status" aria-live="polite" style={styles.toast}>
-        <Text variant="label" style={styles.text}>
+      <Glass role="status" aria-live="polite" style={styles.toast}>
+        <Text variant="label">
           {message}
         </Text>
-      </View>
+      </Glass>
     </View>
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles(() => ({
   anchor: { position: "absolute", left: space.lg, right: space.lg, alignItems: "center" },
   toast: {
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
     borderRadius: radius.full,
-    backgroundColor: colors.text,
   },
-  text: { color: colors.background },
 }));

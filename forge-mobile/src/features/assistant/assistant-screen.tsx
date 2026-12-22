@@ -1,13 +1,13 @@
 import { firstName } from "@forge/core/auth/first-name";
 import { ChevronRight, ClipboardList, History, SquarePen } from "lucide-react-native";
 import { useRef, useState, type ComponentRef } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, IconButton, Text } from "@/components/ui";
+import { Button, EdgeFade, ForgeMark, ForgeWorking, IconButton, Text, TopBar, usePageFrame } from "@/components/ui";
 import { useServices } from "@/lib/services/context";
 import { useMe } from "@/lib/services/session";
 import { makeStyles, useTheme } from "@/theme/theme";
-import { CONTENT_WIDTH, radius, space } from "@/theme/tokens";
+import { CONTENT_WIDTH, radius, space, TOP_BAR_HEIGHT } from "@/theme/tokens";
 import { weeksLabel } from "../plans/labels";
 import { useAssistant } from "./assistant-store";
 import { Composer } from "./composer";
@@ -31,6 +31,8 @@ export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
   const { assistant } = useServices();
   const store = useAssistant();
   const { conversation } = store;
+  const frame = usePageFrame();
+  const [composerHeight, setComposerHeight] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   // Reading back shouldn't be interrupted by a reply that is still arriving.
@@ -40,23 +42,18 @@ export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={[styles.screen, { paddingTop: insets.top }]}
+      style={styles.screen}
     >
-      <View style={styles.bar}>
-        <IconButton icon={History} label="Chat history" onPress={() => setHistoryOpen(true)} />
-        <View style={styles.barTitle}>
-          <Text variant="label" align="center" numberOfLines={1}>
-            {conversation.title ?? "Assistant"}
-          </Text>
-        </View>
-        <IconButton icon={SquarePen} label="New chat" disabled={!started} onPress={store.startNew} />
-      </View>
-
+      <View style={styles.fill}>
       <ScrollView
         key={conversation.id}
         ref={scroller}
         style={styles.fill}
-        contentContainerStyle={[styles.content, !started && styles.welcome]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + TOP_BAR_HEIGHT + space.md, paddingBottom: composerHeight + space.lg },
+          !started && styles.welcome,
+        ]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         scrollEventThrottle={64}
@@ -74,7 +71,24 @@ export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
         )}
       </ScrollView>
 
-      <View style={styles.composer}>
+      <TopBar
+        leading={frame.leading}
+        title={started ? (conversation.title ?? "New chat") : null}
+        actions={
+          <>
+            <IconButton icon={History} label="Chat history" onPress={() => setHistoryOpen(true)} />
+            {started ? <IconButton icon={SquarePen} label="New chat" onPress={store.startNew} /> : null}
+          </>
+        }
+      />
+
+      <View
+        pointerEvents="box-none"
+        onLayout={(event) => setComposerHeight(event.nativeEvent.layout.height)}
+        style={[styles.composer, { paddingBottom: frame.bottom || space.sm }]}
+      >
+        <EdgeFade edge="bottom" height={composerHeight} />
+        <View style={styles.composerContent}>
         <Composer
           key={conversation.id}
           running={conversation.running}
@@ -89,6 +103,8 @@ export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
             {assistant.notice}
           </Text>
         ) : null}
+        </View>
+      </View>
       </View>
       <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} />
     </KeyboardAvoidingView>
@@ -97,11 +113,15 @@ export function AssistantScreen({ onOpenPlan }: { onOpenPlan: () => void }) {
 
 function Welcome({ onPick }: { onPick: (text: string) => void }) {
   const styles = useStyles();
+  const { colors } = useTheme();
   const { fullName } = useMe();
   return (
     <>
+      <View style={styles.mark}>
+        <ForgeMark size={44} color={colors.accent} />
+      </View>
       <Text variant="display" align="center">
-        Welcome back, {firstName(fullName)}
+        What are we building, {firstName(fullName)}?
       </Text>
       <View style={styles.suggestions}>
         {SUGGESTIONS.map((suggestion) => (
@@ -218,10 +238,9 @@ function PlanCard({ name, detail, onPress }: { name: string; detail: string; onP
 
 function Activity({ label }: { label: string }) {
   const styles = useStyles();
-  const { colors } = useTheme();
   return (
     <View style={styles.activity} role="status" aria-live="polite">
-      <ActivityIndicator size="small" color={colors.muted} />
+      <ForgeWorking />
       <Text variant="label" tone="muted">
         {label}
       </Text>
@@ -232,25 +251,22 @@ function Activity({ label }: { label: string }) {
 const useStyles = makeStyles((colors) => ({
   fill: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.background },
-  bar: { flexDirection: "row", alignItems: "center", height: 52, paddingHorizontal: space.sm },
-  barTitle: { flex: 1, minWidth: 0, paddingHorizontal: space.sm },
   content: {
     gap: space.lg,
     width: "100%",
     maxWidth: CONTENT_WIDTH,
     alignSelf: "center",
     paddingHorizontal: space.xl - 4,
-    paddingVertical: space.lg,
   },
   welcome: { flexGrow: 1, justifyContent: "center" },
+  mark: { alignItems: "center", paddingBottom: space.sm },
   suggestions: { alignItems: "center", gap: space.sm },
   user: {
     alignSelf: "flex-end",
     maxWidth: "85%",
     paddingHorizontal: space.lg,
     paddingVertical: space.sm + 2,
-    borderRadius: radius.lg + 2,
-    borderBottomRightRadius: radius.sm - 2,
+    borderRadius: radius.lg,
     backgroundColor: colors.raised,
   },
   plan: {
@@ -258,9 +274,7 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "center",
     gap: space.md,
     padding: space.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderRadius: radius.xl,
     backgroundColor: colors.surface,
   },
   planIcon: {
@@ -274,13 +288,14 @@ const useStyles = makeStyles((colors) => ({
   planText: { flex: 1, minWidth: 0 },
   pressed: { backgroundColor: colors.raised },
   replaced: { opacity: 0.55 },
-  activity: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  composer: {
+  activity: { flexDirection: "row", alignItems: "center", gap: space.md },
+  composer: { position: "absolute", left: 0, right: 0, bottom: 0 },
+  composerContent: {
     gap: space.sm,
     width: "100%",
     maxWidth: CONTENT_WIDTH,
     alignSelf: "center",
-    paddingHorizontal: space.md,
-    paddingBottom: space.sm,
+    paddingHorizontal: space.lg,
+    paddingTop: space.xl,
   },
 }));

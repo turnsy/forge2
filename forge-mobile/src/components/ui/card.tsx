@@ -18,12 +18,10 @@ export function Card({
 
 const useStyles = makeStyles((colors) => ({
   card: {
-    gap: space.md,
+    gap: space.lg,
     padding: space.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderRadius: radius.xl,
     backgroundColor: colors.surface,
   },
-  success: { borderColor: colors.success },
+  success: { backgroundColor: colors.successSoft },
 }));

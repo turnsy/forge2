@@ -3,6 +3,7 @@ import { maxSourceLabel } from "@forge/core/maxes/source-label";
 import { useState } from "react";
 import { Badge, Button, EmptyState, ListGroup, ListRow, QueryView, Screen, Text } from "@/components/ui";
 import { MaxFormSheet, type MaxDraft } from "./max-form-sheet";
+import { currentMax } from "./max-list";
 import { useMaxes } from "./use-maxes";
 
 export function MaxHistoryScreen({
@@ -44,8 +45,8 @@ export function MaxHistoryScreen({
       >
         {() => (
           <>
-            <Text variant="display" tone="accent" numeric>
-              {summary!.currentValue === null ? "Not recorded" : `${summary!.currentValue} ${summary!.currentUnit}`}
+            <Text variant="title" numeric>
+              {currentMax(summary!)}
             </Text>
             <ListGroup title="History">
               {summary!.history.map((entry) => (

@@ -1,6 +1,7 @@
+import { ChevronDown } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { makeStyles } from "@/theme/theme";
+import { makeStyles, useTheme } from "@/theme/theme";
 import { radius, space } from "@/theme/tokens";
 import { Text } from "./text";
 
@@ -25,10 +26,29 @@ export function Chip({
       onPress={onPress}
       style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && styles.pressed]}
     >
-      {dot ? <View style={[styles.dot, styles[dot]]} /> : null}
-      <Text variant="label" tone={selected ? "text" : "muted"} numberOfLines={1} style={styles.label}>
+      {dot ? <View style={[styles.dot, styles[dot], selected && styles.dotSelected]} /> : null}
+      <Text variant="label" tone={selected ? "background" : "muted"} numberOfLines={1} style={styles.label}>
         {label}
       </Text>
+    </Pressable>
+  );
+}
+
+/** Opens a list of choices and shows the current one. */
+export function MenuChip({ label, onPress }: { label: string; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      role="button"
+      accessibilityLabel={`${label}, change`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.chip, styles.menu, pressed && styles.pressed]}
+    >
+      <Text variant="label" numberOfLines={1} style={styles.label}>
+        {label}
+      </Text>
+      <ChevronDown size={16} color={colors.muted} />
     </Pressable>
   );
 }
@@ -51,7 +71,7 @@ export function ChipRow({ label, children }: { label: string; children: ReactNod
 
 const useStyles = makeStyles((colors) => ({
   scroller: { flexGrow: 0, marginHorizontal: -(space.xl - 4) },
-  row: { gap: space.sm, paddingHorizontal: space.xl - 4 },
+  row: { gap: space.xs, paddingHorizontal: space.xl - 4 },
   chip: {
     flexDirection: "row",
     alignItems: "center",
@@ -59,13 +79,13 @@ const useStyles = makeStyles((colors) => ({
     minHeight: 40,
     paddingHorizontal: space.md + 2,
     borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.line,
   },
-  selected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  selected: { backgroundColor: colors.text },
+  menu: { gap: space.xs, marginRight: space.xs, backgroundColor: colors.raised },
   pressed: { opacity: 0.7 },
   label: { maxWidth: 200 },
   dot: { width: 6, height: 6, borderRadius: radius.full },
+  dotSelected: { backgroundColor: colors.background },
   success: { backgroundColor: colors.success },
   warning: { backgroundColor: colors.warning },
 }));

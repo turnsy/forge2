@@ -46,7 +46,7 @@ const useStyles = makeStyles((colors) => ({
   track: {
     flexDirection: "row",
     padding: 3,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     backgroundColor: colors.raised,
   },
   segment: {
@@ -55,7 +55,7 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 6,
-    borderRadius: radius.md - 3,
+    borderRadius: radius.full,
   },
   selected: { backgroundColor: colors.segment },
   disabled: { opacity: 0.5 },

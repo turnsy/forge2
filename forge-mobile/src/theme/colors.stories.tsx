@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
-import { ForgeLogo, Text } from "@/components/ui";
+import { ForgeLogo, ForgeMark, ForgeWorking, Text } from "@/components/ui";
 import { useTheme } from "./theme";
 import { radius } from "./tokens";
 
@@ -37,4 +37,10 @@ const meta = { title: "Foundations/Colors", component: Palette } satisfies Meta<
 export default meta;
 
 export const Colors: StoryObj<typeof meta> = {};
-export const Logo: StoryObj<typeof meta> = { render: () => <ForgeLogo size={64} /> };
+export const Logo: StoryObj<typeof meta> = { render: () => (
+    <View style={{ alignItems: "flex-start", gap: 32 }}>
+      <ForgeLogo height={48} />
+      <ForgeMark size={48} />
+      <ForgeWorking size={48} />
+    </View>
+  ) };

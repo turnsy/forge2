@@ -11,7 +11,7 @@ import { EditFieldSheet } from "./edit-field-sheet";
 import { InviteCode } from "./invite-code";
 
 /** Shared by both roles: only the coaching link differs. */
-export function SettingsScreen() {
+export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const { api, auth } = useServices();
   const me = useMe();
   const queryClient = useQueryClient();
@@ -31,7 +31,7 @@ export function SettingsScreen() {
   }
 
   return (
-    <Screen title="Settings">
+    <Screen title="Settings" onBack={onBack}>
       <ListGroup title="Profile">
         <ListRow title="Name" value={me.fullName ?? "Add your name"} onPress={() => setEditing("name")} />
         <ListRow title="Email" value={me.email ?? ""} onPress={() => setEditing("email")} />

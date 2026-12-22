@@ -7,7 +7,6 @@ import {
   type AthletePlanMilestone,
 } from "@forge/core/athlete/plan/milestones";
 import type { AssignedPlan } from "@forge/core/athlete/plan/types";
-import { getDayTitle } from "@forge/core/plans/display";
 import {
   getInitialDaySelection,
   resolveDayLocation,
@@ -16,7 +15,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardList } from "lucide-react-native";
 import { useState } from "react";
-import { EmptyState, QueryView, Screen, Text } from "@/components/ui";
+import { EmptyState, QueryView, Screen } from "@/components/ui";
 import { haptics } from "@/lib/haptics";
 import { queryKeys } from "@/lib/query-keys";
 import { useApi } from "@/lib/services/context";
@@ -120,7 +119,6 @@ function CurrentPlan({
   return (
     <>
       <DayPicker plan={plan} selection={position} onSelect={setPicked} />
-      <Text variant="title">{getDayTitle(day, position.dayPos)}</Text>
       {isDayResolved(day) ? (
         <DayView day={day} />
       ) : (

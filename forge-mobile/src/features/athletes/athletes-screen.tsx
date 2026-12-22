@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Mail, UserPlus, Users } from "lucide-react-native";
 import { useState } from "react";
-import { Avatar, Button, EmptyState, IconButton, ListGroup, ListRow, PagedList, Screen, Sheet } from "@/components/ui";
+import { Avatar, Button, EmptyState, IconButton, ListGroup, ListRow, PagedList, ProgressRing, Screen, Sheet } from "@/components/ui";
 import { queryKeys } from "@/lib/query-keys";
 import { useApi } from "@/lib/services/context";
 import { useDebounced } from "@/lib/use-debounced";
@@ -34,7 +34,6 @@ export function AthletesScreen({
           <ListRow
             title={waiting === 1 ? "1 athlete wants to link" : `${waiting} athletes want to link`}
             icon={Mail}
-            tone="accent"
             onPress={onOpenInvites}
           />
         </ListGroup>
@@ -56,10 +55,10 @@ export function AthletesScreen({
         {(athlete) => (
           <ListRow
             key={athlete.id}
-            leading={<Avatar name={athlete.name} />}
+            leading={<Avatar name={athlete.name} size={44} />}
             title={athlete.name}
             subtitle={athlete.currentPlanName ?? "No plan assigned"}
-            value={athlete.completionPercent === null ? undefined : `${athlete.completionPercent}%`}
+            trailing={athlete.completionPercent === null ? undefined : <ProgressRing percent={athlete.completionPercent} />}
             onPress={() => onOpen(athlete.id)}
           />
         )}

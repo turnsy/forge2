@@ -2,7 +2,7 @@ import { Text as NativeText, type TextProps as NativeTextProps } from "react-nat
 import { useTheme } from "@/theme/theme";
 import { typeScale, type Colors } from "@/theme/tokens";
 
-export type TextTone = "text" | "muted" | "faint" | "accent" | "onAccent" | "success" | "warning" | "danger";
+export type TextTone = "text" | "muted" | "faint" | "accent" | "onAccent" | "background" | "success" | "warning" | "danger";
 
 export type TextProps = NativeTextProps & {
   variant?: keyof typeof typeScale;

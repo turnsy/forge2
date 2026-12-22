@@ -30,7 +30,7 @@ export function ExerciseHeading({ exercise, videoUrl }: { exercise: Exercise; vi
           <IconButton
             icon={Play}
             label={`Watch ${name} video`}
-            tone="accent"
+            tone="muted"
             onPress={() => void WebBrowser.openBrowserAsync(videoUrl)}
           />
         </View>

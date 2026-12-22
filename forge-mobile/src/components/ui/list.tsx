@@ -19,7 +19,8 @@ export function ListGroup({ title, children }: { title?: string; children: React
       ) : null}
       <View style={styles.group}>
         {rows.map((row, index) => (
-          <View key={index} style={index > 0 && styles.divided}>
+          <View key={index}>
+            {index > 0 ? <View style={styles.divider} /> : null}
             {row}
           </View>
         ))}
@@ -122,20 +123,18 @@ function TrailingContent({ trailing, pressable }: { trailing: ReactNode; pressab
 
 const useStyles = makeStyles((colors) => ({
   section: { gap: space.sm },
-  sectionTitle: { paddingHorizontal: space.xs },
+  sectionTitle: { paddingHorizontal: space.lg },
   group: {
     overflow: "hidden",
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderRadius: radius.xl,
     backgroundColor: colors.surface,
   },
-  divided: { borderTopWidth: 1, borderTopColor: colors.line },
+  divider: { height: 1, marginHorizontal: space.lg, backgroundColor: colors.line },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-    minHeight: 58,
+    minHeight: 60,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
   },
