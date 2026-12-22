@@ -163,6 +163,148 @@ export type Database = {
           },
         ]
       }
+      athlete_metadata_fields: {
+        Row: {
+          coach_id: string
+          created_at: string
+          definition: NonNullable<Json>
+          id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          coach_id: string
+          created_at?: string
+          definition: NonNullable<Json>
+          id?: string
+          version?: number
+        }
+        Update: {
+          coach_id?: string
+          created_at?: string
+          definition?: NonNullable<Json>
+          id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_metadata_fields_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      athlete_metadata_value_events: {
+        Row: {
+          actor_id: string
+          athlete_id: string
+          coach_id: string
+          created_at: string
+          definition: NonNullable<Json>
+          field_id: string
+          id: number
+          old_value: Json | null
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          athlete_id: string
+          coach_id: string
+          created_at?: string
+          definition: NonNullable<Json>
+          field_id: string
+          id?: never
+          old_value?: Json | null
+          value: NonNullable<Json>
+        }
+        Update: {
+          actor_id?: string
+          athlete_id?: string
+          coach_id?: string
+          created_at?: string
+          definition?: NonNullable<Json>
+          field_id?: string
+          id?: never
+          old_value?: Json | null
+          value?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_metadata_value_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "athlete_metadata_value_events_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "athlete_metadata_value_events_field_id_coach_id_fkey"
+            columns: ["field_id", "coach_id"]
+            isOneToOne: false
+            referencedRelation: "athlete_metadata_fields"
+            referencedColumns: ["id", "coach_id"]
+          },
+        ]
+      }
+      athlete_metadata_values: {
+        Row: {
+          athlete_id: string
+          coach_id: string
+          field_id: string
+          updated_at: string
+          updated_by: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          coach_id: string
+          field_id: string
+          updated_at?: string
+          updated_by: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          athlete_id?: string
+          coach_id?: string
+          field_id?: string
+          updated_at?: string
+          updated_by?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_metadata_values_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "athlete_metadata_values_field_id_coach_id_fkey"
+            columns: ["field_id", "coach_id"]
+            isOneToOne: false
+            referencedRelation: "athlete_metadata_fields"
+            referencedColumns: ["id", "coach_id"]
+          },
+          {
+            foreignKeyName: "athlete_metadata_values_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_sessions: {
         Row: {
           coach_id: string
@@ -560,6 +702,21 @@ export type Database = {
           week_count: number
         }[]
       }
+      get_metadata_invite_fields: { Args: { p_code: string }; Returns: Json }
+      get_metadata_roster_details: {
+        Args: { p_athlete_ids: string[] }
+        Returns: {
+          athlete_id: string
+          completion_percent: number
+          current_assignment_status: Database["public"]["Enums"]["assignment_status"]
+          current_plan_id: string
+          current_plan_name: string
+          email: string
+          full_name: string
+          linked_at: string
+          total_count: number
+        }[]
+      }
       insert_athlete_max: {
         Args: {
           p_athlete_id: string
@@ -620,6 +777,18 @@ export type Database = {
           version_id: string
         }[]
       }
+      list_metadata_athletes: {
+        Args: {
+          p_filters?: Json
+          p_include?: boolean
+          p_incomplete?: boolean
+          p_limit?: number
+          p_offset?: number
+          p_search?: string
+          p_status?: string
+        }
+        Returns: Json
+      }
       manage_coach_exercise: {
         Args: {
           p_archive?: boolean
@@ -629,6 +798,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      metadata_filter_matches: {
+        Args: { d: Json; f: Json; v: Json }
+        Returns: boolean
+      }
+      metadata_unit_factor: {
+        Args: { p_from: string; p_to: string }
+        Returns: number
+      }
+      metadata_value_valid: { Args: { d: Json; v: Json }; Returns: boolean }
       normalize_invite_code: { Args: { p_code: string }; Returns: string }
       plan_uses_exercise: {
         Args: { p_id: string; p_plan: Json }
@@ -649,6 +827,10 @@ export type Database = {
         Returns: Json
       }
       request_coach_link: { Args: { p_invite_code: string }; Returns: string }
+      request_coach_link_with_metadata: {
+        Args: { p_answers: Json; p_code: string }
+        Returns: string
+      }
       rewrite_coach_exercise_references: {
         Args: { p_coach: string; p_name: string; p_new: string; p_old: string }
         Returns: undefined
@@ -688,6 +870,10 @@ export type Database = {
           id: string
           name: string
         }[]
+      }
+      set_athlete_metadata: {
+        Args: { p_answers: Json; p_athlete_id: string; p_coach_id: string }
+        Returns: undefined
       }
       set_coach_exercise_video: {
         Args: { p_exercise_id: string; p_video_url: string }
