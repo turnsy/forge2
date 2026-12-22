@@ -1,0 +1,22 @@
+export const queryKeys = {
+  me: (userId: string) => ["me", userId] as const,
+  athleteHome: ["athlete", "home"] as const,
+  athleteHistory: ["athlete", "history"] as const,
+  /** `athleteId` is null for the signed-in athlete's own maxes. */
+  maxes: (athleteId: string | null) => ["maxes", athleteId ?? "self"] as const,
+  athletes: (q = "") => ["coach", "athletes", q] as const,
+  allAthletes: ["coach", "athletes"] as const,
+  athlete: (athleteId: string) => ["coach", "athlete", athleteId] as const,
+  invites: ["coach", "invites"] as const,
+  plans: (q = "") => ["coach", "plans", q] as const,
+  allPlans: ["coach", "plans"] as const,
+  plan: (planId: string) => ["coach", "plan", planId] as const,
+  planVersions: (planId: string) => ["coach", "plan", planId, "versions"] as const,
+  planDeleteInfo: (planId: string) => ["coach", "plan", planId, "delete-info"] as const,
+  exercises: (q = "") => ["coach", "exercises", q] as const,
+  allExercises: ["coach", "exercises"] as const,
+  exerciseUsage: (id: string) => ["coach", "exercise-usage", id] as const,
+  exerciseSearch: (q: string) => ["exercise-search", q] as const,
+  exerciseVideos: (ids: readonly string[]) => ["exercise-videos", ...ids] as const,
+  allExerciseVideos: ["exercise-videos"] as const,
+};
