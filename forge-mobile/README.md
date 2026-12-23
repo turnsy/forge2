@@ -1,19 +1,31 @@
 # Forge mobile
 
-The coach and athlete apps for iOS and Android, built with Expo.
+The coach and athlete apps for iOS and Android, built with Expo. Both roles live
+in one app; signing in decides which one opens.
 
-## Run
+- [AGENTS.md](./AGENTS.md): rules for changing the code.
+- [TEST.md](./TEST.md): how to test it, by machine and by hand.
 
-From the repo root run `pnpm install`, then from this folder:
+## Run the demo
+
+You need Node 24 and pnpm 10. From the repo root:
 
 ```sh
-pnpm start       # the app; press i, a or w, or scan the code with a phone
-pnpm storybook   # the same app with the design system at /storybook
-pnpm typecheck && pnpm lint && pnpm test
+pnpm install
+cd forge-mobile
+pnpm start
 ```
 
-With no settings the app runs a demo: sample accounts and data kept in memory.
-To use a real server, set all three of these in `.env.local`:
+Scan the code with Expo Go on a phone, or press `a` for an Android emulator, `i`
+for the iOS simulator (Mac only) or `w` for a browser.
+
+With no settings the app runs a demo: sample accounts and data kept in memory,
+which reset when you reopen it.
+
+## Connect it to a server
+
+The app needs the web app for its API and Supabase for sign-in. Set all three of
+these in `.env.local`, then restart with `pnpm start --clear`:
 
 ```sh
 EXPO_PUBLIC_API_URL=https://your-forge-web-app
@@ -21,39 +33,56 @@ EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
 ```
 
-To use the web app on your computer as the server, run `pnpm dev` in
-`forge-next` with its two `NEXT_PUBLIC_SUPABASE_*` settings. The iOS simulator
-reaches it at `http://localhost:3000`; a phone needs your computer's network
-address instead. Vercel previews don't work as the server because they ask for a
-Vercel login.
+They end up inside the app, so never put a secret key there.
 
-Google sign-in and email confirmation return to `forge://auth/callback`, which
-must be in the Supabase project's redirect URLs. In Expo Go that address is
-`exp://<your computer>:8081/--/auth/callback` instead.
+**Using your computer as the server.** Run `pnpm dev` in `forge-next` with its
+two `NEXT_PUBLIC_SUPABASE_*` settings. The iOS simulator reaches it at
+`http://localhost:3000`. A phone needs your computer's network address, such as
+`http://192.168.1.20:3000`, and the same Wi-Fi.
+
+**Vercel previews don't work as the server**, because they ask for a Vercel login.
+
+**Google sign-in and email links** return to the app through a redirect URL that
+must be listed in Supabase under Authentication → URL Configuration:
+
+- `forge://auth/callback` for an installed build
+- `exp://<your computer's address>:8081/--/auth/callback` for Expo Go
+
+Email and password sign-in works without them.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm start` | Runs the app |
+| `pnpm storybook` | Runs the app with the design system at `/storybook` |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` | Checks the code |
+| `pnpm bundle` | Builds the iOS and Android JavaScript, as CI does |
+| `pnpm storybook:generate` | Refreshes the story list after changing `.rnstorybook/main.ts` |
 
 ## Layout
 
-- `src/theme`: colors, type and spacing for light, dark, coach and athlete.
-- `src/components/ui`: the design system. Each component has a story beside it.
-- `src/features`: screens and their logic, grouped by subject.
 - `src/app`: routes only. They connect screens to navigation.
+- `src/features`: screens and their logic, grouped by subject.
+- `src/components/ui`: the design system, with stories beside the components.
+- `src/theme`: colors, type and spacing for light, dark, coach and athlete.
 - `src/lib`: the server, session and demo behind one `Services` type.
+- `src/testing`: helpers for tests and stories.
+- `../packages/core`: types, plan logic and the API client shared with the web app.
 
-Run `pnpm storybook:generate` after changing `.rnstorybook/main.ts`.
+## Not finished
 
-## Look
+- The assistant's replies are scripted in every build, including ones connected
+  to a server. It never reads or changes real data.
+- There is no store build setup yet, and the bundle ID in `app.json` is a
+  placeholder.
 
-- `Glass` is only for controls that float over content: the tab picker, the top
-  buttons and the message box. It is Liquid Glass on iOS 26, blur on older
-  iPhones and the web, and a solid surface on Android.
-- Page titles are plain centred text between the top buttons.
-- Titles use Sora; everything else uses Geist.
-- The Forge mark stands for the assistant. It also leads the sign-in pages.
-- Main buttons are ink. The role color marks selection and progress.
+## Troubleshooting
 
-## The assistant
-
-Its replies are scripted in every build, including ones connected to a server.
-The chat only knows the `Assistant` type in `src/features/assistant/types.ts`.
-To connect the real one, implement `send` over its event stream and return it
-from `src/lib/live/services.ts`.
+- **Still showing the demo:** Expo reads `.env.local` at startup. Restart with
+  `pnpm start --clear`.
+- **The phone can't reach the server:** open the API address in the phone's
+  browser. If that fails, check the Wi-Fi and allow ports 3000 and 8081 through
+  the computer's firewall. Office and guest networks often keep devices apart.
+- **Google sign-in doesn't come back to the app:** the redirect URL has to match
+  exactly, and the Expo Go one changes with your computer's address.

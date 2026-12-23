@@ -3,7 +3,7 @@
 ## Layout
 
 - `forge-next/`: the web app and the API both apps use.
-- `forge-mobile/`: the iOS and Android app (Expo). See [its README](./forge-mobile/README.md).
+- `forge-mobile/`: the iOS and Android app (Expo). See its [README](./forge-mobile/README.md), [rules](./forge-mobile/AGENTS.md) and [testing guide](./forge-mobile/TEST.md).
 - `packages/core/`: types, plan logic and the API client shared by both, imported as `@forge/core/*`.
 
 Logic that both apps need belongs in `packages/core`, without React, Next.js or

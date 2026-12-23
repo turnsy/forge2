@@ -99,6 +99,12 @@ jobs:
       - name: Tests
         run: pnpm test
 
+      - name: Verify generated Storybook list
+        run: pnpm storybook:generate && git diff --exit-code -- .rnstorybook
+
+      - name: Bundle for iOS and Android
+        run: pnpm bundle
+
   production-build:
     name: Production build
     runs-on: ubuntu-latest

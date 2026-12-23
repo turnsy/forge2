@@ -12,7 +12,8 @@
     "storybook:generate": "sb-rn-get-stories --config-path .rnstorybook",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "bundle": "expo export --platform ios --platform android"
   },
   "dependencies": {
     "@expo-google-fonts/geist": "^0.4.2",
