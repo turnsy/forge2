@@ -1,4 +1,5 @@
-import type { Set } from "@/lib/plans/workout-plan";
+import type { Set } from "@forge/core/plans/workout-plan";
+import type { PlanViewerView } from "@forge/core/plans/types";
 import type { AccordionVariant } from "@/components/ui/accordion";
 import { PrescribedActualCell } from "@/components/plan/prescribed-actual-cell";
 import {
@@ -8,10 +9,8 @@ import {
   formatCoachSetCells,
   formatTarget,
   formatReps,
-} from "@/lib/plans/display";
+} from "@forge/core/plans/display";
 import { accordionContentCardClass } from "@/lib/theme";
-
-export type PlanViewerView = "coach" | "athlete";
 
 const mutedCellClass = "text-surface-muted";
 

@@ -1,9 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { makeBlock, makeDay, makeExercise } from "@/lib/plans/__tests__/fixtures";
+import { makeBlock, makeDay, makeExercise } from "@forge/core/testing/plan-fixtures";
 import { PlanMobileDayPicker } from "@/components/plan/plan-mobile-day-picker";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 function makePlan(): WorkoutPlan {
   return {

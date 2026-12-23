@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { filterSchema } from "@/lib/metadata/filters";
+import { filterSchema } from "@forge/core/metadata/filters";
 import { listMetadataAthletes } from "@/lib/metadata/repository";
 import { defineForgeTool as defineTool } from "../lib/define-forge-tool";
 import { listCoachAthletes } from "@/lib/athletes/repository";

@@ -25,7 +25,7 @@ import {
   listAthleteAssignedPlans,
 } from "@/lib/athlete/plan/repository";
 import { getCoachAthleteRelationship } from "@/lib/links/repository";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 
 const mockGetCoachAthleteRelationship = vi.mocked(getCoachAthleteRelationship);
 const mockGetActiveAthletePlan = vi.mocked(getActiveAthletePlan);

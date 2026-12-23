@@ -1,5 +1,8 @@
 "use client";
 
+import { getPrescribedTargetLabel } from "@forge/core/athlete/plan/prescribed-target";
+import type { SaveSetInput } from "@forge/core/api/contract";
+import { createSetSaveQueue } from "@forge/core/athlete/plan/set-save-queue";
 import { ExerciseVideos } from "@/components/exercises/exercise-videos";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -7,16 +10,15 @@ import { AthleteSkipConfirmDialog } from "@/components/athlete-skip-confirm-dial
 import { AthleteStandaloneExerciseSection } from "@/components/plan/athlete-standalone-exercise";
 import {
   AthleteSetRow,
-  getPrescribedTargetLabel,
   type AthleteSetFormState,
 } from "@/components/plan/plan-athlete-parts";
 import { PlanBlockSection } from "@/components/plan/plan-block-section";
 import { PlanSupersetView } from "@/components/plan/plan-superset-view";
 import { CoachEditableDayView } from "@/components/plan/coach-editable-day-view";
 import { CoachLockedDayView } from "@/components/plan/coach-locked-day-view";
-import type { PlanViewerView } from "@/components/plan/plan-set-table";
+import type { PlanViewerView } from "@forge/core/plans/types";
 import { Button, Message } from "@/components/ui";
-import { completeDayAction, saveSetActualsAction, type SaveSetActualsActionResult } from "@/lib/athlete/plan/actions";
+import { completeDayAction, saveSetActualsAction } from "@/lib/athlete/plan/actions";
 import {
   buildActualFromInputs,
   dayHasUnfilledNonTargetSets,
@@ -24,7 +26,7 @@ import {
   isSetActualComplete,
   resolveSaveActual,
   setFormStateFromActual,
-} from "@/lib/athlete/plan/domain";
+} from "@forge/core/athlete/plan/domain";
 import {
   applyLocalActualsToDay,
   cloneDay,
@@ -32,11 +34,11 @@ import {
   getFlattenedExerciseRefs,
   isSupersetBlock,
   updateFlattenedSet,
-} from "@/lib/plans/day-blocks";
-import { getDayTitle } from "@/lib/plans/display";
-import { isDayEditable, resolveDayLocation } from "@/lib/plans/plan-day-navigator";
-import type { Day, Set, WorkoutPlan } from "@/lib/plans/workout-plan";
-import type { MaxValue } from "@/lib/maxes/compute-weight";
+} from "@forge/core/plans/day-blocks";
+import { getDayTitle } from "@forge/core/plans/display";
+import { isDayEditable, resolveDayLocation } from "@forge/core/plans/plan-day-navigator";
+import type { Day, Set, WorkoutPlan } from "@forge/core/plans/workout-plan";
+import type { MaxValue } from "@forge/core/maxes/compute-weight";
 
 const SAVE_DEBOUNCE_MS = 800;
 const COMPLETE_DAY_ERROR = "Could not complete the day. Try again.";
@@ -46,6 +48,12 @@ type SetFormState = AthleteSetFormState;
 type SetLocation = {
   exercisePos: number;
   setPos: number;
+};
+
+type SetSave = {
+  location: SetLocation;
+  identity: SaveSetInput["identity"];
+  actual: Set["actual"];
 };
 
 export type PlanDayViewProps = {
@@ -196,10 +204,6 @@ function AthleteEditableDayContent({
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [completing, startCompleteTransition] = useTransition();
 
-  const debounceTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
-  const saveGeneration = useRef(0);
-  const inFlightSave = useRef<Promise<void> | null>(null);
-  const queuedSave = useRef<(() => Promise<void>) | null>(null);
   const setRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const latestFormState = useRef(formState);
 
@@ -241,14 +245,6 @@ function AthleteEditableDayContent({
     node?.scrollIntoView?.({ behavior: "smooth", block: "center" });
   }, [firstIncompleteKey, weekPos, dayPos]);
 
-  useEffect(() => {
-    return () => {
-      for (const timer of Object.values(debounceTimers.current)) {
-        clearTimeout(timer);
-      }
-    };
-  }, []);
-
   const applySavedActual = useCallback(
     (location: SetLocation, actual: Set["actual"]) => {
       setSavedDay((previous) =>
@@ -266,63 +262,32 @@ function AthleteEditableDayContent({
     [],
   );
 
-  const runSave = useCallback(
-    async (location: SetLocation, set: Set, reps: string, target: string) => {
-      const resolution = resolveSaveActual(reps, target, set);
-
-      const { actual } = resolution;
-      saveGeneration.current += 1;
-      const generation = saveGeneration.current;
-      setSaveStatus("saving");
-
-      const result = await saveSetActualsAction(
-        assignmentId,
-        weekPos,
-        dayPos,
-        location.exercisePos,
-        location.setPos,
-        actual,
-        { exerciseId: getFlattenedExerciseRefs(day)[location.exercisePos].exercise.id, setId: set.id, catalogId: getFlattenedExerciseRefs(day)[location.exercisePos].exercise.resolvedExerciseId ?? null },
-      );
-
-      if (!result.ok) {
-        if (generation === saveGeneration.current) {
-          setSaveStatus("error");
+  const [saveQueue] = useState(() =>
+    createSetSaveQueue<SetSave>({
+      debounceMs: SAVE_DEBOUNCE_MS,
+      onStatusChange: setSaveStatus,
+      save: async ({ location, identity, actual }) => {
+        const result = await saveSetActualsAction(
+          assignmentId,
+          weekPos,
+          dayPos,
+          location.exercisePos,
+          location.setPos,
+          actual,
+          identity,
+        );
+        if (!result.ok) {
+          throw new Error(result.message);
         }
-        return;
-      }
-
-      applySavedActual(location, actual);
-
-      if (generation === saveGeneration.current) {
-        setSaveStatus("saved");
-      }
-    },
-    [applySavedActual, assignmentId, day, dayPos, weekPos],
+        applySavedActual(location, actual);
+      },
+    }),
   );
 
-  async function flushSaveQueue(): Promise<void> {
-    if (inFlightSave.current) {
-      return;
-    }
-
-    const next = queuedSave.current;
-    if (!next) {
-      return;
-    }
-
-    queuedSave.current = null;
-    inFlightSave.current = next();
-
-    try {
-      await inFlightSave.current;
-    } finally {
-      inFlightSave.current = null;
-      if (queuedSave.current) {
-        await flushSaveQueue();
-      }
-    }
-  }
+  useEffect(() => {
+    // Leaving the day must not drop an edit that is still debouncing.
+    return () => void saveQueue.flush().catch(() => undefined);
+  }, [saveQueue]);
 
   function scheduleSave(
     location: SetLocation,
@@ -330,19 +295,16 @@ function AthleteEditableDayContent({
     reps: string,
     target: string,
   ) {
-    const key = getSetKey(location.exercisePos, location.setPos);
-    const existingTimer = debounceTimers.current[key];
-    if (existingTimer) {
-      clearTimeout(existingTimer);
-    }
-
-    debounceTimers.current[key] = setTimeout(() => {
-      delete debounceTimers.current[key];
-
-      const saveTask = () => runSave(location, set, reps, target);
-      queuedSave.current = saveTask;
-      void flushSaveQueue();
-    }, SAVE_DEBOUNCE_MS);
+    const { exercise } = getFlattenedExerciseRefs(day)[location.exercisePos];
+    saveQueue.schedule(getSetKey(location.exercisePos, location.setPos), {
+      location,
+      identity: {
+        exerciseId: exercise.id,
+        setId: set.id,
+        catalogId: exercise.resolvedExerciseId ?? null,
+      },
+      actual: resolveSaveActual(reps, target, set).actual,
+    });
   }
 
   function handleInputChange(
@@ -360,74 +322,22 @@ function AthleteEditableDayContent({
     });
   }
 
-  const flushPendingSaves = useCallback(async () => {
-    for (const timer of Object.values(debounceTimers.current)) {
-      clearTimeout(timer);
-    }
-    debounceTimers.current = {};
-    queuedSave.current = null;
-
-    if (inFlightSave.current) {
-      await inFlightSave.current.catch(() => undefined);
-      inFlightSave.current = null;
-    }
-
-    const saves: Array<Promise<SaveSetActualsActionResult>> = [];
-    const savedUpdates: Array<{
-      location: SetLocation;
-      actual: Set["actual"];
-    }> = [];
-    getFlattenedExerciseRefs(day).forEach((ref, exercisePos) => {
-      ref.exercise.sets.forEach((set, setPos) => {
-        if (set.planned.type === "target") {
-          return;
+  function completeDay() {
+    startCompleteTransition(async () => {
+      try {
+        await saveQueue.flush();
+        const result = await completeDayAction(assignmentId, weekPos, dayPos);
+        if (result.ok) {
+          onDayCompleted?.(result.allDaysDone, result.plan);
+        } else {
+          setCompleteError(COMPLETE_DAY_ERROR);
         }
-
-        const local = latestFormState.current[getSetKey(exercisePos, setPos)];
-        if (!local) {
-          return;
-        }
-
-        const resolution = resolveSaveActual(local.reps, local.target, set);
-
-        const { actual } = resolution;
-        const location = { exercisePos, setPos };
-        savedUpdates.push({ location, actual });
-        saves.push(
-          saveSetActualsAction(
-            assignmentId,
-            weekPos,
-            dayPos,
-            exercisePos,
-            setPos,
-            actual,
-            { exerciseId: ref.exercise.id, setId: set.id, catalogId: ref.exercise.resolvedExerciseId ?? null },
-          ),
-        );
-      });
+      } catch {
+        setCompleteError(COMPLETE_DAY_ERROR);
+      } finally {
+        setConfirmSkipOpen(false);
+      }
     });
-
-    const results = await Promise.all(saves);
-    if (results.some((result) => !result.ok)) {
-      throw new Error("Failed to save set actuals");
-    }
-
-    if (savedUpdates.length > 0) {
-      setSavedDay((previous) => {
-        let next = previous;
-        for (const { location, actual } of savedUpdates) {
-          next = updateFlattenedSet(next, location.exercisePos, location.setPos, (set) => ({
-            ...set,
-            actual,
-          }));
-        }
-        return next;
-      });
-    }
-  }, [assignmentId, day, dayPos, weekPos]);
-
-  function handleCompleteSuccess(allDaysDone: boolean, plan: WorkoutPlan) {
-    onDayCompleted?.(allDaysDone, plan);
   }
 
   function handleCompleteDay() {
@@ -439,41 +349,7 @@ function AthleteEditableDayContent({
       return;
     }
 
-    startCompleteTransition(async () => {
-      try {
-        await flushPendingSaves();
-        const result = await completeDayAction(assignmentId, weekPos, dayPos);
-
-        if (!result.ok) {
-          setCompleteError(COMPLETE_DAY_ERROR);
-          return;
-        }
-
-        handleCompleteSuccess(result.allDaysDone, result.plan);
-      } catch {
-        setCompleteError(COMPLETE_DAY_ERROR);
-      }
-    });
-  }
-
-  function handleConfirmSkip() {
-    startCompleteTransition(async () => {
-      try {
-        await flushPendingSaves();
-        const result = await completeDayAction(assignmentId, weekPos, dayPos);
-        setConfirmSkipOpen(false);
-
-        if (!result.ok) {
-          setCompleteError(COMPLETE_DAY_ERROR);
-          return;
-        }
-
-        handleCompleteSuccess(result.allDaysDone, result.plan);
-      } catch {
-        setCompleteError(COMPLETE_DAY_ERROR);
-        setConfirmSkipOpen(false);
-      }
-    });
+    completeDay();
   }
 
   return (
@@ -592,7 +468,7 @@ function AthleteEditableDayContent({
         open={confirmSkipOpen}
         pending={completing}
         onCancel={() => setConfirmSkipOpen(false)}
-        onConfirm={handleConfirmSkip}
+        onConfirm={completeDay}
       />
     </>
   );

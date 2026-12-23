@@ -1,6 +1,6 @@
 import Ajv2020 from "ajv/dist/2020.js";
 import type { ErrorObject } from "ajv";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 import workoutPlanSchema from "@/schemas/workout-plan.schema.json";
 
 export type WorkoutPlanValidationError = {

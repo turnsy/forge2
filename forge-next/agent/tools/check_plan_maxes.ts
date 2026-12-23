@@ -5,7 +5,7 @@ import { fetchCoachPlanForTool } from "../lib/plans";
 import { getCoachAthleteRelationship } from "@/lib/links/repository";
 import { percentageMaxRequirements } from "@/lib/maxes/plan-requirements";
 import { listAthleteMaxes } from "@/lib/maxes/mutations";
-import { buildMaxesByExerciseId } from "@/lib/maxes/build-maxes-map";
+import { buildMaxesByExerciseId } from "@forge/core/maxes/build-maxes-map";
 
 export default defineTool({
   description:

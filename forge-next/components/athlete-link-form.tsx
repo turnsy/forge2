@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Input, Message, Button } from "@/components/ui";
 import { MetadataInputs } from "@/components/metadata/metadata-inputs";
 import { metadataRequest } from "@/lib/metadata/client";
-import { validateValue, type Field, type Value } from "@/lib/metadata/domain";
+import { validateValue, type Field, type Value } from "@forge/core/metadata/domain";
 export function AthleteLinkForm() {
   const router = useRouter();
   const [code, setCode] = useState("");

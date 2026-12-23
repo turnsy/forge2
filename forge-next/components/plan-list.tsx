@@ -1,7 +1,7 @@
 import { PlanListRowActions } from "@/components/plan-list-row-actions";
 import { EmptyState, List, ListRow, MetaGroup, MetaItem } from "@/components/ui";
-import { formatDate } from "@/lib/format/date";
-import type { CoachPlanListItem } from "@/lib/plans/types";
+import { formatDate } from "@forge/core/format/date";
+import type { CoachPlanListItem } from "@forge/core/plans/types";
 
 export function PlanListRow({
   plan,

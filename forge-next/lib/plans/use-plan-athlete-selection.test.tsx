@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { CoachAthleteListItem } from "@/lib/athletes/types";
+import type { CoachAthleteListItem } from "@forge/core/athletes/types";
 import { usePlanAthleteSelection } from "@/lib/plans/use-plan-athlete-selection";
 
 function athlete(

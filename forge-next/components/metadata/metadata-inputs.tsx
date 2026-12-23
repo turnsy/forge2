@@ -1,6 +1,6 @@
 "use client";
 import { Input, Select } from "@/components/ui";
-import type { Field, Value } from "@/lib/metadata/domain";
+import type { Field, Value } from "@forge/core/metadata/domain";
 export function MetadataInputs({
   fields,
   values,

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ExerciseBasisControl } from "@/components/plan/exercise-basis-control";
-import { makeExercise } from "@/lib/plans/__tests__/fixtures";
+import { makeExercise } from "@forge/core/testing/plan-fixtures";
 
 describe("ExerciseBasisControl", () => {
   afterEach(() => {

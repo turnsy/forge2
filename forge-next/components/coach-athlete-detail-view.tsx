@@ -27,15 +27,15 @@ import {
   Tabs,
 } from "@/components/ui";
 import { CoachAthleteMaxesTab } from "@/components/coach-athlete-maxes-tab";
-import { formatDate } from "@/lib/format/date";
+import { formatDate } from "@forge/core/format/date";
 import type { CoachAthleteDetailTab } from "@/lib/coach/athlete-detail-tabs";
-import { computePlanCompletionPercent } from "@/lib/athlete/plan/domain";
-import { getAssignedPlanHistoryMeta } from "@/lib/athlete/plan/display";
+import { computePlanCompletionPercent } from "@forge/core/athlete/plan/domain";
+import { getAssignedPlanHistoryMeta } from "@forge/core/athlete/plan/display";
 import { useSaveAssignedPlan } from "@/lib/coach/assigned-plan/use-save-assigned-plan";
-import { isDayEditable } from "@/lib/plans/plan-editability";
-import type { AssignedPlan } from "@/lib/athlete/plan/repository";
-import type { CoachAthleteRelationship } from "@/lib/links/types";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import { isDayEditable } from "@forge/core/plans/plan-editability";
+import type { AssignedPlan } from "@forge/core/athlete/plan/types";
+import type { CoachAthleteRelationship } from "@forge/core/links/types";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 function AssignmentStatusBadge({ status }: { status: AssignedPlan["status"] }) {
   const baseClass =

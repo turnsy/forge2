@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_LIST_LIMIT, type PaginatedResult } from "@/lib/lists/types";
+import { DEFAULT_LIST_LIMIT, type PaginatedResult } from "@forge/core/lists/types";
 
 const SEARCH_DEBOUNCE_MS = 300;
 

@@ -1,5 +1,5 @@
 import { defineState } from "eve/context";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export type CoachArtifactState = {
   plan: WorkoutPlan | null;

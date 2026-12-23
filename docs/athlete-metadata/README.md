@@ -13,8 +13,10 @@ Required-field completion is derived from current active definitions and valid c
 ## Shared implementation
 
 - `schemas/athlete-metadata.schema.json` is the definition contract. `pnpm generate:metadata-types` regenerates its TypeScript interface.
-- `lib/metadata/` contains validation, unit conversion, query validation, repositories, and authenticated HTTP identity resolution.
+- `packages/core/src/metadata/` contains the types, answer validation, unit conversion and query validation both apps use. It avoids Ajv, which React Native can't run.
+- `lib/metadata/` contains JSON Schema validation of definitions, repositories, and authenticated HTTP identity resolution.
 - `components/metadata/` contains the field editor, shared type-driven inputs, athlete editor/history, and roster filters.
+- `forge-mobile/src/features/profile/` is the same set for the mobile app, and `forge-mobile/src/lib/demo/profiles.ts` repeats the database's rules for its demo.
 - `/api/metadata` serves both coach and athlete editors. Coach ownership comes from authentication; an athlete's coach comes from their pending/active link. RLS checks ownership again.
 - `/api/metadata/invite` previews invite questions and submits the atomic intake/link operation.
 

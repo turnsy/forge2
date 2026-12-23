@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AthleteAssignPlanModal } from "@/components/athlete-assign-plan-modal";
 import { ActionGroup, Button } from "@/components/ui";
-import type { CoachAthleteListItem } from "@/lib/athletes/types";
+import type { CoachAthleteListItem } from "@forge/core/athletes/types";
 
 export function AthleteListRowActions({
   athlete,

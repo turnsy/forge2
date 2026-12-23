@@ -3,13 +3,18 @@ import {
   getListOffset,
   normalizeListQuery,
   toPaginatedResult,
-} from "@/lib/lists/query";
-import type { ListQuery, PaginatedResult } from "@/lib/lists/types";
+} from "@forge/core/lists/query";
+import type { ListQuery, PaginatedResult } from "@forge/core/lists/types";
 import { createClient } from "@/utils/supabase/data-client";
 import { parseWorkoutPlan } from "@/lib/plans/parse-workout-plan";
-import { getPlanStats } from "@/lib/plans/stats";
-import type { CoachPlanListItem } from "@/lib/plans/types";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import { getPlanStats } from "@forge/core/plans/stats";
+import type {
+  CoachPlanDetail,
+  CoachPlanListItem,
+  CoachPlanVersionListItem,
+} from "@forge/core/plans/types";
+
+export type { CoachPlanDetail, CoachPlanVersionListItem };
 import { loadWorkoutPlan, type WorkoutPlanValidationError } from "@/lib/plans/validate";
 
 type PlanRow = {
@@ -99,11 +104,6 @@ export async function listCoachPlans(
   return toPaginatedResult(items, getTotalCount(rows), query);
 }
 
-export type CoachPlanDetail = {
-  id: string;
-  createdAt: string;
-  plan: WorkoutPlan;
-};
 
 export type CoachPlanFetchResult =
   | { status: "ok"; detail: CoachPlanDetail }
@@ -130,13 +130,6 @@ export function mapCoachPlanDetailRow(
   };
 }
 
-export type CoachPlanVersionListItem = {
-  id: string;
-  changeSummary: string | null;
-  createdAt: string;
-  createdBy: string;
-  isActive: boolean;
-};
 
 type CoachPlanVersionRpcRow = {
   version_id: string;

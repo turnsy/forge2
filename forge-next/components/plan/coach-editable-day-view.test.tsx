@@ -2,10 +2,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { makeBlock, makeDay, makeExercise, makeWeightedSet } from "@/lib/plans/__tests__/fixtures";
+import { makeBlock, makeDay, makeExercise, makeWeightedSet } from "@forge/core/testing/plan-fixtures";
 import { CoachEditableDayView } from "@/components/plan/coach-editable-day-view";
-import { reorderSetsInExercise } from "@/lib/plans/reorder-sets";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import { reorderSetsInExercise } from "@forge/core/plans/reorder-sets";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 vi.mock("@/lib/hooks/use-is-mobile", () => ({
   useIsMobile: () => false,

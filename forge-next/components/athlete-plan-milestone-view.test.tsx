@@ -4,9 +4,9 @@ import { AthletePlanMilestoneView } from "@/components/athlete-plan-milestone-vi
 import {
   dayCompletedMilestone,
   planCompletedMilestone,
-} from "@/lib/athlete/plan/milestones";
-import type { CurrentDayLocation } from "@/lib/athlete/plan/domain";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+} from "@forge/core/athlete/plan/milestones";
+import type { CurrentDayLocation } from "@forge/core/athlete/plan/domain";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 
 const currentDay: CurrentDayLocation = {
   weekPos: 0,

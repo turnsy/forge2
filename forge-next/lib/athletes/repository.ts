@@ -3,10 +3,10 @@ import {
   getListOffset,
   normalizeListQuery,
   toPaginatedResult,
-} from "@/lib/lists/query";
-import type { ListQuery, PaginatedResult } from "@/lib/lists/types";
+} from "@forge/core/lists/query";
+import type { ListQuery, PaginatedResult } from "@forge/core/lists/types";
 import { createClient } from "@/utils/supabase/data-client";
-import type { CoachAthleteListItem, CoachAthleteRow } from "@/lib/athletes/types";
+import type { CoachAthleteListItem, CoachAthleteRow } from "@forge/core/athletes/types";
 
 type CoachAthleteRowWithCount = CoachAthleteRow & {
   total_count: number;

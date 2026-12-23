@@ -2,7 +2,8 @@ import { z } from "zod";
 import { requireApiRole } from "@/lib/auth/api";
 import { createClient } from "@/utils/supabase/data-client";
 import { answersSchema, errorResponse } from "@/lib/metadata/http";
-import { validateValue, type Field } from "@/lib/metadata/domain";
+import { validateValue, type Field } from "@forge/core/metadata/domain";
+import { normalizeLinkError } from "@forge/core/links/errors";
 import { revalidatePath } from "next/cache";
 export async function POST(request: Request) {
   const auth = await requireApiRole("athlete");
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     const { data, error } = await db.rpc("get_metadata_invite_fields", {
       p_code: input.code,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(normalizeLinkError(error.message));
     const preview = data as { fields: Field[] };
     if (input.answers === undefined) return Response.json(preview);
     const answers = input.answers.map((a) => {
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
       "request_coach_link_with_metadata",
       { p_code: input.code, p_answers: answers },
     );
-    if (saveError) throw new Error(saveError.message);
+    if (saveError) throw new Error(normalizeLinkError(saveError.message));
     revalidatePath("/athlete", "layout");
     revalidatePath("/coach/athletes");
     return Response.json({ ok: true });

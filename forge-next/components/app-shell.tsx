@@ -6,7 +6,7 @@ import {
   MobileAppHeaderProvider,
 } from "@/components/ui/mobile-app-header";
 import { Sidebar } from "@/components/sidebar";
-import type { UserRole } from "@/lib/auth/types";
+import type { UserRole } from "@forge/core/auth/types";
 import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import {
   SAFE_AREA_TOP_CLASS,

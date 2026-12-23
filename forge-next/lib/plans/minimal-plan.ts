@@ -1,4 +1,4 @@
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 /** Minimal valid plan for sandbox stubs and smoke tests. */
 export function buildMinimalWorkoutPlan(name = "Generated Plan"): WorkoutPlan {

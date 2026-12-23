@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui";
-import { buildListUrl } from "@/lib/lists/query";
+import { buildListUrl } from "@forge/core/lists/query";
 
 const SEARCH_DEBOUNCE_MS = 300;
 

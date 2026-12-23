@@ -1,7 +1,7 @@
 import { LockIcon } from "@/components/icons/lock-icon";
 import { PlanBlockSection } from "@/components/plan/plan-block-section";
-import { getDayTitle } from "@/lib/plans/display";
-import type { Day } from "@/lib/plans/workout-plan";
+import { getDayTitle } from "@forge/core/plans/display";
+import type { Day } from "@forge/core/plans/workout-plan";
 
 export function CoachLockedDayView({
   day,

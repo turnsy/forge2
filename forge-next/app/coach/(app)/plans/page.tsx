@@ -5,8 +5,8 @@ import { PlanList } from "@/components/plan-list";
 import { PlansPageHeader } from "@/components/plans-page-header";
 import { EmptyState, ListSectionSpinner, PageContent } from "@/components/ui";
 import { requireRole } from "@/lib/auth/session";
-import { normalizeListQuery } from "@/lib/lists/query";
-import type { ListQuery } from "@/lib/lists/types";
+import { normalizeListQuery } from "@forge/core/lists/query";
+import type { ListQuery } from "@forge/core/lists/types";
 import { listCoachPlans } from "@/lib/plans/repository";
 
 async function PlansListSection({

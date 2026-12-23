@@ -1,4 +1,4 @@
-import type { UserRole } from "@/lib/auth/types";
+import type { UserRole } from "@forge/core/auth/types";
 
 export const roleLabels: Record<UserRole, string> = {
   coach: "Coach",

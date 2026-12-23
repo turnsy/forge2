@@ -6,7 +6,7 @@ import { LoginForm } from "@/components/auth/login-form";
 import { SignupForm } from "@/components/auth/signup-form";
 import { CardHeader } from "@/components/ui";
 import { setSignupRoleCookieAction } from "@/lib/auth/form-actions";
-import type { UserRole } from "@/lib/auth/types";
+import type { UserRole } from "@forge/core/auth/types";
 import { authPanelCardClass, authPanelStackClass } from "@/lib/theme";
 
 type AuthMode = "sign-in" | "sign-up";

@@ -1,8 +1,8 @@
 "use client";
 
 import { ExerciseSearchField } from "@/components/plan/exercise-search-field";
-import { getEffectiveExerciseBasis } from "@/lib/plans/display";
-import type { Exercise } from "@/lib/plans/workout-plan";
+import { getEffectiveExerciseBasis } from "@forge/core/plans/display";
+import type { Exercise } from "@forge/core/plans/workout-plan";
 
 export function ExerciseBasisControl({
   exercise,

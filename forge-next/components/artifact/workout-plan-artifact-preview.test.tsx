@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { WorkoutPlanArtifactPreview } from "@/components/artifact/workout-plan-artifact-preview";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 
 vi.mock("@/lib/hooks/use-is-mobile", () => ({
   useIsMobile: () => false,

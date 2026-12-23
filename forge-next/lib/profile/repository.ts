@@ -2,7 +2,7 @@ import {
   ServiceErrorCode,
   serviceError,
   type ServiceResult,
-} from "@/lib/errors/service-error";
+} from "@forge/core/errors/service-error";
 import { createClient } from "@/utils/supabase/server";
 
 type ProfileClient = Awaited<ReturnType<typeof createClient>>;

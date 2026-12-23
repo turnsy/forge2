@@ -14,7 +14,7 @@ import {
 import {
   minimalWorkoutPlan,
   makeExercise,
-} from "@/lib/plans/__tests__/fixtures";
+} from "@forge/core/testing/plan-fixtures";
 
 function Video({ id }: { id: string }) {
   return <span data-testid={id}>{useExerciseVideo(id) ?? "none"}</span>;

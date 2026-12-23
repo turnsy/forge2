@@ -9,7 +9,7 @@ import { CoachHomeNavLink } from "@/components/coach/coach-home-nav-link";
 import { SidebarProfileMenu } from "@/components/sidebar-profile-menu";
 import { IconButton } from "@/components/ui";
 import { SidebarNavLink } from "@/components/ui/sidebar-nav-link";
-import type { UserRole } from "@/lib/auth/types";
+import type { UserRole } from "@forge/core/auth/types";
 import { useIsMobile } from "@/lib/hooks/use-is-mobile";
 import { renderNavIcon } from "@/lib/navigation/nav-icon";
 import { roleNavItems } from "@/lib/navigation/role-nav";

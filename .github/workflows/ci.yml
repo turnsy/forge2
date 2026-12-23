@@ -36,15 +36,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Uses the version pinned in package.json.
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: forge-next/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -52,8 +51,14 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Type check
+        run: pnpm typecheck
+
       - name: Unit tests
         run: pnpm test
+
+      - name: Shared core type check and tests
+        run: pnpm --filter @forge/core typecheck && pnpm --filter @forge/core test
 
       - name: forge_plan Python tests
         run: pnpm test:forge-plan
@@ -63,6 +68,42 @@ jobs:
 
       - name: Verify optional question input schema
         run: node ../scripts/check-question-schema.mjs
+
+  mobile:
+    name: Mobile app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge-mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      # Uses the version pinned in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Verify generated Storybook list
+        run: pnpm storybook:generate && git diff --exit-code -- .rnstorybook
+
+      - name: Bundle for iOS and Android
+        run: pnpm bundle
 
   production-build:
     name: Production build
@@ -79,15 +120,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Uses the version pinned in package.json.
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: forge-next/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from "@/components/icons/arrow-right-icon";
 import { ButtonLink } from "@/components/ui";
-import { buildListUrl } from "@/lib/lists/query";
+import { buildListUrl } from "@forge/core/lists/query";
 
 export function ListPrevNext({
   pathname,

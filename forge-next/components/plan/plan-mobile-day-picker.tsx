@@ -13,9 +13,9 @@ import {
   getMobileDayHeaderLabel,
   getWeekDropdownLabel,
   type DaySelection,
-} from "@/lib/plans/plan-day-navigator";
+} from "@forge/core/plans/plan-day-navigator";
 import { radius } from "@/lib/theme";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 const dropdownPanelClass = [
   radius.card,

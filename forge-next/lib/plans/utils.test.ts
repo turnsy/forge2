@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 import { mergePlanTitle, preparePlanForSave } from "@/lib/plans/utils";
 
 describe("mergePlanTitle", () => {

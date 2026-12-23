@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitialChatWorkspaceState } from "@/lib/chat/initial-state";
 import { chatWorkspaceReducer } from "@/lib/chat/reducer";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 const samplePlan: WorkoutPlan = {
   schemaVersion: "3.1.0",

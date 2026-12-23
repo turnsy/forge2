@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SIGNUP_ROLE_COOKIE } from "@/lib/auth/types";
+import { SIGNUP_ROLE_COOKIE } from "@forge/core/auth/types";
 
 const cookieGet = vi.fn();
 const cookieSet = vi.fn();

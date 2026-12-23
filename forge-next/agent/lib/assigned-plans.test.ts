@@ -14,7 +14,7 @@ vi.mock("@/lib/athlete/plan/assigned-plan-data", () => ({
 }));
 
 import { fetchCoachAthleteActiveAssignment } from "@/agent/lib/assigned-plans";
-import { makeWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { makeWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 
 describe("fetchCoachAthleteActiveAssignment", () => {
   beforeEach(() => {

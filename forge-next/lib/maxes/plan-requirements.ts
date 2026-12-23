@@ -1,4 +1,4 @@
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 /** Only percentage prescriptions need a max; custom bases take precedence. */
 export function percentageMaxRequirements(plan: WorkoutPlan) {
   const required = new Map<string, { exerciseId: string; exerciseName: string }>();

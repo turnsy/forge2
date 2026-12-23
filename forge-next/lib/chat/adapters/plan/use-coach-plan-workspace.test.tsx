@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCoachPlanWorkspace } from "@/lib/chat/adapters/plan/use-coach-plan-workspace";
-import { createEmptyWorkoutPlan } from "@/lib/plans/plan-defaults";
+import { createEmptyWorkoutPlan } from "@forge/core/plans/plan-defaults";
 import { CANCEL_INPUT_REQUEST_TEXT, chatInputResponse, parseSelectionAnswer, selectionResponse } from "@/lib/chat/input-selection";
 import type { InputRequest } from "eve/client";
 

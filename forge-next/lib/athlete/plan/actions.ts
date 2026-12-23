@@ -1,6 +1,6 @@
 "use server";
 
-import { findNextDayAfter } from "@/lib/athlete/plan/domain";
+import { findNextDayAfter } from "@forge/core/athlete/plan/domain";
 import {
   completeDay,
   getAssignedPlanById,
@@ -11,8 +11,8 @@ import {
   ServiceErrorCode,
   serviceError,
   type ServiceResult,
-} from "@/lib/errors/service-error";
-import type { ActualSet, WorkoutPlan } from "@/lib/plans/workout-plan";
+} from "@forge/core/errors/service-error";
+import type { ActualSet, WorkoutPlan } from "@forge/core/plans/workout-plan";
 import { revalidatePath } from "next/cache";
 
 export type SaveSetActualsActionResult = ServiceResult<Record<never, never>>;

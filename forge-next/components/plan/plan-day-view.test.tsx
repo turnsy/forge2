@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PlanDayView } from "@/components/plan/plan-day-view";
-import { makeWorkoutPlan as makePlan } from "@/lib/plans/__tests__/fixtures";
+import { makeWorkoutPlan as makePlan } from "@forge/core/testing/plan-fixtures";
 
 const mockSaveSetActualsAction = vi.fn();
 const mockCompleteDayAction = vi.fn();
@@ -108,6 +108,41 @@ describe("PlanDayView", () => {
 
     expect(screen.getByText("Brace hard on each rep")).toBeInTheDocument();
     expect(screen.getByText("Leave 2 reps in reserve")).toBeInTheDocument();
+  });
+
+  it("saves every set edited while an earlier save is still running", async () => {
+    vi.useFakeTimers();
+    try {
+      let finishFirst!: (value: { ok: true }) => void;
+      mockSaveSetActualsAction.mockReturnValueOnce(
+        new Promise((resolve) => {
+          finishFirst = resolve;
+        }),
+      );
+      const plan = makePlan();
+      const [exercise] = plan.weeks[0].days[0].blocks[0].exercises;
+      exercise.sets = [1, 2, 3].map((n) => ({
+        ...structuredClone(exercise.sets[0]),
+        id: `set-${n}`,
+      })) as typeof exercise.sets;
+
+      render(
+        <PlanDayView plan={plan} weekPos={0} dayPos={0} view="athlete" assignmentId="a1" />,
+      );
+      const reps = screen.getAllByLabelText("Set reps");
+      fireEvent.change(reps[0], { target: { value: "1" } });
+      await act(() => vi.advanceTimersByTimeAsync(800));
+      fireEvent.change(reps[1], { target: { value: "2" } });
+      fireEvent.change(reps[2], { target: { value: "3" } });
+      await act(() => vi.advanceTimersByTimeAsync(800));
+      expect(mockSaveSetActualsAction).toHaveBeenCalledTimes(1);
+
+      finishFirst({ ok: true });
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(mockSaveSetActualsAction.mock.calls.map((call) => call[4])).toEqual([0, 1, 2]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows Complete button for athlete editable view", () => {

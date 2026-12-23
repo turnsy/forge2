@@ -6,7 +6,7 @@ import {
   ServiceErrorCode,
   serviceError,
   type ServiceResult,
-} from "@/lib/errors/service-error";
+} from "@forge/core/errors/service-error";
 import {
   updateProfileEmail,
   updateProfileFullName,

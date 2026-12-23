@@ -2,15 +2,15 @@ import {
   ServiceErrorCode,
   serviceError,
   type ServiceResult,
-} from "@/lib/errors/service-error";
+} from "@forge/core/errors/service-error";
 import { loadWorkoutPlan } from "@/lib/plans/validate";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { AssignedPlan } from "@forge/core/athlete/plan/types";
 import { createClient } from "@/utils/supabase/data-client";
 
 export const ASSIGNED_PLAN_COLUMNS =
   "id, athlete_id, coach_id, plan_data, status, assigned_at, completed_at, unassigned_at, plan_version_id";
 
-type AssignedPlanRow = {
+export type AssignedPlanRow = {
   id: string;
   athlete_id: string;
   coach_id: string;
@@ -20,18 +20,6 @@ type AssignedPlanRow = {
   completed_at: string | null;
   unassigned_at: string | null;
   plan_version_id: string | null;
-};
-
-export type AssignedPlan = {
-  id: string;
-  athleteId: string;
-  coachId: string;
-  status: "active" | "completed" | "unassigned";
-  assignedAt: string;
-  completedAt: string | null;
-  unassignedAt: string | null;
-  planVersionId: string | null;
-  plan: WorkoutPlan;
 };
 
 export type ActiveAssignedPlanResult = ServiceResult<{ plan: AssignedPlan | null }>;

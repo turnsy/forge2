@@ -3,23 +3,15 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, Message } from "@/components/ui";
 import { MetadataInputs } from "./metadata-inputs";
 import {
+  HISTORY_PAGE_SIZE,
   formatValue,
   validateValue,
   type Field,
-  type Definition,
+  type HistoryEvent,
   type Snapshot,
   type Value,
-} from "@/lib/metadata/domain";
+} from "@forge/core/metadata/domain";
 import { metadataRequest } from "@/lib/metadata/client";
-type HistoryEvent = {
-  id: number;
-  field_id: string;
-  value: Value;
-  definition?: Definition;
-  actor_id: string;
-  created_at: string;
-  actor?: { full_name: string | null; role: string } | null;
-};
 export function AthleteMetadataEditor({
   athleteId,
   title = "Athlete profile",
@@ -108,7 +100,7 @@ export function AthleteMetadataEditor({
       );
       setHistory(more ? [...(history ?? []), ...data.events] : data.events);
       setHistoryFields(data.fields);
-      setMoreHistory(data.events.length === 50);
+      setMoreHistory(data.events.length === HISTORY_PAGE_SIZE);
     } catch (e) {
       setError((e as Error).message);
     } finally {

@@ -1,7 +1,7 @@
 import { ForgeLogo } from "@/components/forge-logo";
 import { AuthPanel } from "@/components/auth/auth-panel";
 import { authLandingClass } from "@/lib/theme";
-import type { UserRole } from "@/lib/auth/types";
+import type { UserRole } from "@forge/core/auth/types";
 
 export function AuthLandingPage({
   initialRole,

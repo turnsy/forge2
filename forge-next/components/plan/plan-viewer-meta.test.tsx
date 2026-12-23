@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { PlanViewerMeta } from "@/components/plan/plan-viewer-meta";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 
 describe("PlanViewerMeta", () => {
   it("renders weeks and days per week in a horizontal row", () => {

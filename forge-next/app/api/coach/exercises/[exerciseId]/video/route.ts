@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireApiRole } from "@/lib/auth/api";
 import { createClient } from "@/utils/supabase/server";
-import { exerciseVideoInput } from "@/lib/exercises/video-url";
+import { exerciseVideoInput } from "@forge/core/exercises/video-url";
 
 export async function POST(
   request: Request,

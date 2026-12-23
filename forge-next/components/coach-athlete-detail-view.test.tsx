@@ -2,9 +2,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoachAthleteDetailView } from "@/components/coach-athlete-detail-view";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
-import type { AssignedPlan } from "@/lib/athlete/plan/repository";
-import type { CoachAthleteRelationship } from "@/lib/links/types";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
+import type { AssignedPlan } from "@forge/core/athlete/plan/types";
+import type { CoachAthleteRelationship } from "@forge/core/links/types";
 
 vi.mock("@/components/coach-athlete-plan-actions", () => ({
   CoachAthletePlanActions: () => <button type="button">Assign plan</button>,

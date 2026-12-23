@@ -6,7 +6,7 @@ import {
   CUSTOM_LOAD_UNIT_OPTION,
   isPresetLoadUnit,
   PRESET_LOAD_UNITS,
-} from "@/lib/plans/load-units";
+} from "@forge/core/plans/load-units";
 import {
   disablePercentageTarget,
   enablePercentageTarget,
@@ -16,8 +16,8 @@ import {
   parseTargetNumber,
   updateTargetUnit,
   updateTargetValue,
-} from "@/lib/plans/percentage-load";
-import type { SetTarget } from "@/lib/plans/workout-plan";
+} from "@forge/core/plans/percentage-load";
+import type { SetTarget } from "@forge/core/plans/workout-plan";
 
 const unitControlClass = "w-[4.75rem] shrink-0 self-stretch";
 const percentageToggleClass =

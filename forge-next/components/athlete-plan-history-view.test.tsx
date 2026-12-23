@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AthletePlanHistoryView } from "@/components/athlete-plan-history-view";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
-import type { AssignedPlan } from "@/lib/athlete/plan/repository";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
+import type { AssignedPlan } from "@forge/core/athlete/plan/types";
 
 vi.mock("@/components/plan/plan-day-navigator", () => ({
   PlanDayNavigator: ({

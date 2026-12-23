@@ -1,13 +1,14 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createSupabaseFromAccessToken } from "@/utils/supabase/access-token";
 import { createSupabaseFromCookieHeader } from "@/utils/supabase/cookies";
 
 type SupabaseContext = {
   cookieHeader?: string;
 };
 
-type CookieStore = {
+export type CookieStore = {
   getAll(): { name: string; value: string }[];
   setAll(
     cookies: {
@@ -19,6 +20,15 @@ type CookieStore = {
 };
 
 const supabaseContext = new AsyncLocalStorage<SupabaseContext>();
+
+let accessTokenReader: (() => Promise<string | null>) | null = null;
+
+/** Lets clients without cookies, such as the mobile app, send a bearer token. */
+export function registerAccessTokenReader(
+  reader: () => Promise<string | null>,
+): void {
+  accessTokenReader = reader;
+}
 
 let nextCookieStoreFactory: (() => Promise<CookieStore>) | null = null;
 
@@ -46,6 +56,11 @@ export async function createClient(): Promise<SupabaseClient> {
   const context = supabaseContext.getStore();
   if (context?.cookieHeader !== undefined) {
     return createSupabaseFromCookieHeader(context.cookieHeader);
+  }
+
+  const accessToken = await accessTokenReader?.();
+  if (accessToken) {
+    return createSupabaseFromAccessToken(accessToken);
   }
 
   if (nextCookieStoreFactory) {

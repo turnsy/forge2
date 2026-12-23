@@ -1,4 +1,4 @@
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export type SavePlanRequestBody = {
   plan: WorkoutPlan;

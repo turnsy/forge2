@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { makeDay } from "@/lib/plans/__tests__/fixtures";
+import { makeDay } from "@forge/core/testing/plan-fixtures";
 import { PlanStructureControls } from "@/components/plan/plan-structure-controls";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 function makePlan(): WorkoutPlan {
   return {

@@ -2,7 +2,7 @@
 
 import { useSaveArtifact } from "@/lib/chat/use-save-artifact";
 import { saveAssignedPlanAction } from "@/lib/coach/assigned-plan/actions";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 export type { SaveArtifactStatus as SaveAssignedPlanStatus } from "@/lib/chat/use-save-artifact";
 

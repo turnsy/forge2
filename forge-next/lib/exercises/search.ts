@@ -1,10 +1,9 @@
 import { createClient } from "@/utils/supabase/data-client";
-import { normalizeExercise } from "./normalize";
+import { normalizeExercise } from "@forge/core/exercises/normalize";
 
-export type ExerciseSearchOption = {
-  id: string;
-  name: string;
-};
+import type { ExerciseSearchOption } from "@forge/core/exercises/types";
+
+export type { ExerciseSearchOption };
 
 export function mergeExerciseSearchOptions(
   groups: ExerciseSearchOption[][],

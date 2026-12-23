@@ -4,8 +4,8 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { GoogleIcon } from "@/components/icons/google-icon";
 import { Divider, Input, Message, SubmitButton } from "@/components/ui";
 import { oauthFormAction, setSignupRoleCookieAction, signupFormAction } from "@/lib/auth/form-actions";
-import { canContinueSignup } from "@/lib/auth/form-validation";
-import type { UserRole } from "@/lib/auth/types";
+import { canContinueSignup } from "@forge/core/auth/form-validation";
+import type { UserRole } from "@forge/core/auth/types";
 
 export function SignupForm({
   role,

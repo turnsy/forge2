@@ -1,8 +1,14 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { readBearerToken } from "@/utils/supabase/access-token";
 import {
   createClient as createDataClient,
+  registerAccessTokenReader,
   registerNextCookieStoreFactory,
 } from "@/utils/supabase/data-client";
+
+registerAccessTokenReader(async () =>
+  readBearerToken((await headers()).get("authorization")),
+);
 
 registerNextCookieStoreFactory(async () => {
   const cookieStore = await cookies();

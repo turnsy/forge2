@@ -8,15 +8,15 @@ import { ScrollPage } from "@/components/ui";
 import {
   type CurrentDayLocation,
   findCurrentDay,
-} from "@/lib/athlete/plan/domain";
+} from "@forge/core/athlete/plan/domain";
 import {
   dayCompletedMilestone,
   planCompletedMilestone,
   type AthletePlanMilestone,
-} from "@/lib/athlete/plan/milestones";
-import type { DaySelection } from "@/lib/plans/plan-day-navigator";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
-import type { MaxValue } from "@/lib/maxes/compute-weight";
+} from "@forge/core/athlete/plan/milestones";
+import type { DaySelection } from "@forge/core/plans/plan-day-navigator";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
+import type { MaxValue } from "@forge/core/maxes/compute-weight";
 
 export function AthletePlanEntryView({
   assignmentId,

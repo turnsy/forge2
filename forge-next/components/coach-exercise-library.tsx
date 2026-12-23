@@ -1,4 +1,5 @@
 "use client";
+import { forgeApi } from "@/lib/api/client";
 import { useEffect, useState } from "react";
 import { ExerciseVideoEditor } from "@/components/exercises/exercise-video-editor";
 import { ArrowRightIcon } from "@/components/icons/arrow-right-icon";
@@ -16,23 +17,6 @@ import { Modal } from "@/components/ui/modal";
 import { ExerciseSearchField } from "@/components/plan/exercise-search-field";
 import type { ExerciseUsage, LibraryExercise } from "@/lib/exercises/library";
 
-async function requestJson(url: string, input?: object) {
-  const response = await fetch(
-    url,
-    input
-      ? {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(input),
-        }
-      : undefined,
-  );
-  const result = await response.json();
-  if (!response.ok)
-    throw new Error(result.error ?? "Could not update exercises.");
-  return result;
-}
-
 function DeleteExercise({
   exercise,
   onClose,
@@ -48,7 +32,7 @@ function DeleteExercise({
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    requestJson(`/api/coach/exercises/${exercise.id}`)
+    forgeApi.coach.exerciseUsage(exercise.id)
       .then((value) => {
         if (!cancelled) setUsage(value);
       })
@@ -64,7 +48,7 @@ function DeleteExercise({
     setBusy(true);
     setError(null);
     try {
-      await requestJson(`/api/coach/exercises/${exercise.id}`, {
+      await forgeApi.coach.manageExercise(exercise.id, {
         archive: true,
         ...(replacement ? { replacementId: replacement.id } : {}),
       });
@@ -151,9 +135,8 @@ export function CoachExerciseLibrary() {
     let cancelled = false;
     const timer = setTimeout(() => {
       setLoading(true);
-      requestJson(
-        `/api/coach/exercises?q=${encodeURIComponent(query)}&page=${page}`,
-      )
+      forgeApi.coach
+        .exercises({ q: query, page })
         .then((value) => {
           if (!cancelled) {
             setItems(value.exercises);
@@ -177,7 +160,7 @@ export function CoachExerciseLibrary() {
     setBusy(true);
     setError(null);
     try {
-      await requestJson(`/api/coach/exercises/${id}`, { name: name.trim() });
+      await forgeApi.coach.manageExercise(id, { name: name.trim() });
       setEditing(null);
       setRevision((n) => n + 1);
     } catch (e) {

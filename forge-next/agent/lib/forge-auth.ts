@@ -1,4 +1,4 @@
-import type { AuthUser } from "@/lib/auth/types";
+import type { AuthUser } from "@forge/core/auth/types";
 import { isUserRole } from "@/lib/auth/redirects";
 import { FORGE_SESSION_HEADER } from "@/lib/chat/constants";
 import { createSupabaseFromCookieHeader } from "@/utils/supabase/cookies";

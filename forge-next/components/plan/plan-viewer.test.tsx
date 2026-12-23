@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { makeBlock, makeDay, makeExercise } from "@/lib/plans/__tests__/fixtures";
+import { makeBlock, makeDay, makeExercise } from "@forge/core/testing/plan-fixtures";
 import { PlanViewer } from "@/components/plan/plan-viewer";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 vi.mock("@/lib/hooks/use-is-mobile", () => ({
   useIsMobile: () => false,

@@ -5,7 +5,7 @@ import {
   resolveEffectiveClientArtifact,
   resolveOutboundClientArtifact,
 } from "@/lib/chat/adapters/plan/plan-artifact-diff";
-import { createEmptyWorkoutPlan } from "@/lib/plans/plan-defaults";
+import { createEmptyWorkoutPlan } from "@forge/core/plans/plan-defaults";
 
 describe("plan artifact diff helpers", () => {
   const plan = createEmptyWorkoutPlan();

@@ -1,0 +1,27 @@
+packages:
+  - packages/*
+  - forge-next
+  - forge-mobile
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+
+minimumReleaseAgeExclude:
+  - "@ai-sdk/*"
+  - "@rolldown/*"
+  - "@vercel/*"
+  - "@workflow/*"
+  - ai
+  - experimental-ai-sdk-code-mode
+  - eve
+  - nitro
+  - rolldown
+  - workflow
+
+patchedDependencies:
+  eve@0.18.2: patches/eve@0.18.2.patch

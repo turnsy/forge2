@@ -1,4 +1,4 @@
-import { normalizeExercise } from "./normalize";
+import { normalizeExercise } from "@forge/core/exercises/normalize";
 import { createClient } from "@/utils/supabase/data-client";
 
 export type ExerciseRecord = {

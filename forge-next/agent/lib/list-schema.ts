@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { normalizeListQuery } from "@/lib/lists/query";
+import { normalizeListQuery } from "@forge/core/lists/query";
 
 export const listInputSchema = z.object({
   q: z.string().optional().describe("Optional search query."),

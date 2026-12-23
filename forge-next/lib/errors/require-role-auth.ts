@@ -1,10 +1,10 @@
 import { getAuthUser } from "@/lib/auth/session";
-import type { AuthUser, UserRole } from "@/lib/auth/types";
+import type { AuthUser, UserRole } from "@forge/core/auth/types";
 import {
   ServiceErrorCode,
   serviceError,
   type ServiceResult,
-} from "@/lib/errors/service-error";
+} from "@forge/core/errors/service-error";
 
 export type RoleAuthResult = ServiceResult<{ user: AuthUser }>;
 

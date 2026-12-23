@@ -1,6 +1,6 @@
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 import { MetaGroup, MetaItem } from "@/components/ui";
-import { getPlanStats } from "@/lib/plans/stats";
+import { getPlanStats } from "@forge/core/plans/stats";
 
 export function PlanViewerMeta({
   plan,

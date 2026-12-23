@@ -1,7 +1,7 @@
-import type { CoachAthleteListItem } from "@/lib/athletes/types";
-import type { PaginatedResult } from "@/lib/lists/types";
-import { MENTION_LIST_LIMIT } from "@/lib/lists/types";
-import type { CoachPlanListItem } from "@/lib/plans/types";
+import type { CoachAthleteListItem } from "@forge/core/athletes/types";
+import type { PaginatedResult } from "@forge/core/lists/types";
+import { MENTION_LIST_LIMIT } from "@forge/core/lists/types";
+import type { CoachPlanListItem } from "@forge/core/plans/types";
 import {
   mapAthleteToMentionItem,
   mapPlanToMentionItem,

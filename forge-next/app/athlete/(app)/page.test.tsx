@@ -33,7 +33,7 @@ vi.mock("@/components/athlete-link-pending-view", () => ({
 import AthletePage from "@/app/athlete/(app)/page";
 import { getActiveAthletePlan } from "@/lib/athlete/plan/repository";
 import { getAthleteCoachLink } from "@/lib/links/repository";
-import { minimalWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { minimalWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 
 const mockGetActiveAthletePlan = vi.mocked(getActiveAthletePlan);
 const mockGetAthleteCoachLink = vi.mocked(getAthleteCoachLink);

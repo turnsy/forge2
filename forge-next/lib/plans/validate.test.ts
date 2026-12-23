@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeWorkoutPlan } from "@/lib/plans/__tests__/fixtures";
+import { makeWorkoutPlan } from "@forge/core/testing/plan-fixtures";
 import { loadWorkoutPlan } from "@/lib/plans/validate";
 
 function minimalValidPlan() {

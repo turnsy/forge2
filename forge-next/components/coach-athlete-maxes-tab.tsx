@@ -1,5 +1,6 @@
 "use client";
 
+import { maxSourceLabel } from "@forge/core/maxes/source-label";
 import { MobileHeaderContent, useMobileAppHeader } from "@/components/ui/mobile-app-header";
 import { PlusIcon } from "@/components/icons/plus-icon";
 import { XIcon } from "@/components/icons/x-icon";
@@ -20,13 +21,13 @@ import {
   MetaItem,
   PageBackButton,
 } from "@/components/ui";
-import { formatDate } from "@/lib/format/date";
+import { formatDate } from "@forge/core/format/date";
 import {
   filterMaxSummaries,
   groupMaxesByExercise,
   type AthleteMaxEntry,
   type ExerciseMaxSummary,
-} from "@/lib/maxes/group-by-exercise";
+} from "@forge/core/maxes/group-by-exercise";
 
 async function fetchMaxes(listUrl: string): Promise<AthleteMaxEntry[]> {
   const response = await fetch(listUrl);
@@ -80,17 +81,7 @@ function CoachAthleteMaxHistoryPanel({
                 />
                 <MetaItem
                   label="Source"
-                  value={
-                    entry.source === "logged_single"
-                      ? "Logged single"
-                      : entry.source === "coach_entered"
-                        ? "Coach"
-                        : entry.source === "athlete_entered"
-                          ? "Athlete"
-                          : entry.source === "estimated_from_log"
-                            ? "Retired estimate"
-                            : "Tested"
-                  }
+                  value={maxSourceLabel(entry.source)}
                 />
                 {entry.voided_at ? (
                   <MetaItem label="Status" value="Invalidated" />

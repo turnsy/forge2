@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ExerciseSearchField } from "@/components/plan/exercise-search-field";
 import { Button, Input, Select } from "@/components/ui";
 import { Modal } from "@/components/ui/modal";
-import { WEIGHT_UNITS, type WeightUnit } from "@/lib/maxes/units";
+import { WEIGHT_UNITS, type WeightUnit } from "@forge/core/maxes/units";
 
 export type MaxFormEntry = {
   exerciseName: string;

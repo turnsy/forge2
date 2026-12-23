@@ -1,5 +1,5 @@
 import { List, ListRow, MetaGroup, MetaItem } from "@/components/ui";
-import { formatDate } from "@/lib/format/date";
+import { formatDate } from "@forge/core/format/date";
 import type { CoachPlanVersionListItem } from "@/lib/plans/repository";
 
 export function PlanVersionHistory({

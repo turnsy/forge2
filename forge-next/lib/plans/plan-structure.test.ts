@@ -5,8 +5,8 @@ import {
   makeExercise,
   makeSet,
   minimalWorkoutPlan,
-} from "@/lib/plans/__tests__/fixtures";
-import { isDefaultDayContent } from "@/lib/plans/plan-defaults";
+} from "@forge/core/testing/plan-fixtures";
+import { isDefaultDayContent } from "@forge/core/plans/plan-defaults";
 import {
   addDay,
   addWeek,
@@ -17,9 +17,9 @@ import {
   removeDay,
   removeWeek,
   syncPlanStructure,
-} from "@/lib/plans/plan-structure";
+} from "@forge/core/plans/plan-structure";
 import { loadWorkoutPlan } from "@/lib/plans/validate";
-import type { WorkoutPlan } from "@/lib/plans/workout-plan";
+import type { WorkoutPlan } from "@forge/core/plans/workout-plan";
 
 function makeTwoWeekPlan(): WorkoutPlan {
   return {
